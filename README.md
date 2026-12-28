@@ -61,4 +61,8 @@ El validador compara el cierre ajustado anterior con (cierre anterior / split �
 | 4 | test_scanner.py comprueba umbrales, disponibilidad, cambio de símbolo y bajas. |
 | 5 | test_pipeline.py compara informes, formatos, trazabilidad, persistencia y el caso de cero candidatos. |
 
-Resultado local en Python 3.12 con 23 pruebas aprobadas. De 1.260 filas sintéticas, 1.250 se normalizaron y 10 quedaron en cuarentena. De 60 símbolos, 10 pasaron y 50 quedaron descartados. La comparación de históricos reales y la validación en Cloud siguen pendientes. Esta entrega procesa instantáneas diarias. No incluye alimentación intradía, conexión con bróker ni el laboratorio de estrategias.
+Resultado local en Python 3.12 con 23 pruebas aprobadas. De 1.260 filas sintéticas, 1.250 se normalizaron y 10 quedaron en cuarentena. De 60 símbolos, 10 pasaron y 50 quedaron descartados. La fase 1 también pasó las 23 pruebas en Cloud. Queda pendiente la comparación con históricos reales. Esta entrega procesa instantáneas diarias. No incluye alimentación intradía, conexión con bróker ni el laboratorio de estrategias.
+
+## Fase 2
+
+Consultar el [laboratorio diario](LABORATORIO.md) para ejecutar y auditar los ensayos de los agentes 06, 13 y 14.
