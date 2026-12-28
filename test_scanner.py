@@ -24,7 +24,7 @@ def test_limits(delta):
     rows = sample()
     for r in rows[:-1]:
         r["volume"] += delta
-    rows[-1].update(close=10+delta, low=9, market_cap=2e9+delta, volume=1,
+    rows[-1].update(close=10+delta, adjusted_close=10+delta, low=9, market_cap=2e9+delta, volume=1,
                     ask=20.01+delta*0.001, bid=19.99-delta*0.001)
     decision = result(rows)
     assert decision["dollar_volume_20"] == 50e6 + 20*delta

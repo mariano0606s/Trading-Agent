@@ -29,3 +29,12 @@ def test_duplicate_and_age():
     assert validate([bar()], CUT, 5)[1][0]["reason"] == "stale"
     good, bad = validate([bar(), bar() | {"available_at":"2024-03-12T00:00Z"}], CUT, 60)
     assert len(good) == len(bad) == 1
+
+
+@pytest.mark.parametrize("split,dividend,adjusted", [(2,0,10),(1,1,19),(2,1,9)])
+def test_adjustment(split, dividend, adjusted):
+    prior = bar("2024-03-08", "2024-03-08T21:00Z") | {"adjusted_close":adjusted}
+    today = bar() | {"row":2,"split":split,"dividend":dividend}
+    assert len(validate([today, prior], CUT, 60)[0]) == 2
+    prior["adjusted_close"] = 20
+    assert validate([today, prior], CUT, 60)[1][0]["reason"] == "adjustment_mismatch"

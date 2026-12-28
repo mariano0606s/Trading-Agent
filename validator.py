@@ -4,7 +4,7 @@ from datetime import date, timedelta
 import math
 
 from collector import PRICES, TIMES
-from market import close, utc, NY
+from market import close, utc, NY, window
 
 
 def check(r, cutoff, max_age):
@@ -59,4 +59,19 @@ def validate(rows, cutoff, max_age):
             rejected.extend(dict(raw, reason="duplicate") for raw, _ in group)
         else:
             valid.append(group[0][1])
-    return valid, rejected
+    # Ajuste retrospectivo: dividendo por acción posterior al split.
+    # Comparar factores consecutivos, sin usar el precio ajustado para filtrar.
+    previous = {}
+    checked = []
+    originals = {r["row"]: r for r in rows}
+    for r in sorted(valid, key=lambda x: (x["session"], x["asset_id"])):
+        prior = previous.get(r["asset_id"])
+        if prior and prior["session"] == window(r["session"])[-2]:
+            base = prior["close"] / r["split"] - r["dividend"]
+            expected = base * r["adjusted_close"] / r["close"]
+            if not math.isclose(prior["adjusted_close"], expected, rel_tol=0.0005, abs_tol=0.01):
+                rejected.append(dict(originals[r["row"]], reason="adjustment_mismatch"))
+                continue
+        previous[r["asset_id"]] = r
+        checked.append(r)
+    return checked, rejected

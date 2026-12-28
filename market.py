@@ -24,7 +24,8 @@ def close(day):
     return calendar(day.year).session_close(day.isoformat()).to_pydatetime()
 
 
+@lru_cache(maxsize=4096)
 def window(day):
     cal = calendar(day.year)
     end = cal.sessions.get_loc(day.isoformat())
-    return list(cal.sessions[end-20:end+1].date)
+    return tuple(cal.sessions[end-20:end+1].date)
