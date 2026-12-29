@@ -1,0 +1,492 @@
+{
+  "python": "3.12.16",
+  "files": {
+    "capital.py": "20c47c520727a4f7c3a33a0ac2dc434f9ea2bd59ebd8638c84f3066b7ec714c8",
+    "capital_risk.py": "d2516009f06f306226ff7c2b4741d54d2bee65b7ebfd24cdf1facdc858d57d00",
+    "collector.py": "0c87cc004b916d8d10dcb5a238a9c59f11c0e5a908687865611bf9f93669fc15",
+    "config.toml": "e2a18e2271a168c2a946ff2fe7aec95e88830c916491eab090b34a00a768068c",
+    "continuity.py": "d08f6facc7f86f2dc27fc85955aa598e86e81a951d48be0a4ceb5ca97fbff14f",
+    "demo.py": "4a1e11e8dfeaa847743efca93d0464fabf2b8b81c45b2b82e6fb256ecd94431d",
+    "execution_sim.py": "5e4f4fa2c72d1d72a4deb6bd42e07b06e2af874419398448beb05060bcc5baba",
+    "independent.py": "abc5111a1b98d361676efadf02c0d28f4cf8c10c4c322e0cc2fb88c688b833d3",
+    "intel_demo.py": "ef7481088602293deba4583c511d7ccaa045b7972b3bcf0296c04139d1cf9ffa",
+    "intel_experiment.py": "ef7d6ef4a6373aa00da1eb9672694bd364a82a78994366e2a095f7bd589bd863",
+    "intel_facts.py": "3b403d6201d695f166c0f16438aeda46a940cdfb35698b611084ae840d0c3961",
+    "intel_feed.py": "a68e7c262728b69799b4a456af6cca4f6aa4a057d848074aaafe95184723e86c",
+    "intelligence.py": "1c65c9b025b50c8d17197e52d64d40713ee34206950c90294b506f7d48bc79a5",
+    "intraday.py": "4ff45f47f574f0bb3dbbf89b5a060914c6c59ff8b9b645c3950145af1189fadd",
+    "lab.py": "789ca31567d716c8c3753d27c8f69516f78fca5b78de02f188bd9dc117cfa851",
+    "ledger.py": "723747b4d18a5366bd41c2a51502c2c2fe16b87310a6044398ec843263d9d437",
+    "load_scan.py": "cfd98b6561c23d6e81a848ae8c08097576b8eabceb8387096a022bd412b3fbd3",
+    "market.py": "3458b4ce5a31ea5d052399818ceb6b74e19f3b85d76986699d1a739dc3d7060b",
+    "market_intelligence.py": "7cf813fe63896cd6d118a20ef0879703ca17588ec7afbb31376620e23b24474e",
+    "measure_recovery.py": "b7f624b9b36af835f6b9922fade7365123ca50cde2d7e905899705be96b3c826",
+    "paper.py": "644fec9477ac2f9a9b6298e846daa6837375a5b6dbfa002d85a1fb9ced71bb7a",
+    "paper_broker.py": "3e126e5bedf9dc0de9e6a43693a8017a0828b0129ced4a4f7bed60da8418e50e",
+    "paper_decision.py": "3e6641ca44d17c12b49183c5fd9cc77dff4c492225c0ff1bcb088e41b11b52f2",
+    "paper_execution.py": "d1f484cee3c6f0d0045f40e711c9e64e70d2dec8468ad4dbe66cf32d74de3d40",
+    "paper_sample.py": "07ec052b5f86c64c7c8faa4ece771f32ccef1f2497ab56047f8d615b59f6270e",
+    "paper_status.py": "0f84844abb4f4960f58af291be6915c370d90b0bf8c64c63a1dc873774d70ecb",
+    "paper_supervisor.py": "11048f7c361528f6da92910870dd11f7f45080d55fb81c7d8b2c6c294d7957bb",
+    "patterns.py": "574f96db8772bf9e02b2dafe51372a796c1e1d822bf9aad10b77de25998fe550",
+    "pipeline.py": "6432d271fd5841b32d0e70a70e41a2878b8d9df4049cd9227296bd1e20eac91e",
+    "portfolio.py": "fd7d4adfaf9f9eb18e6e9f964541ed15567ec646849f1faee2fd05d15c1a94d4",
+    "protocol.py": "b56e8b01cac657fe0b9da8aede8a7579775d2bc7038fc6a6eadc67aef2cd8451",
+    "quality.py": "37cc6f59f2a88b9e812859c816796ad8caaf1efab6e8d45167e1b3c1fe8fb1f1",
+    "quant.py": "8b08e4d0cba1c623c05e201134878db1e114eb68b86d75b9906cc8d033db4067",
+    "readiness.py": "04d3e0c10005430267f96a646d68503ac811bb314ab257b15afa2273e26bb9d3",
+    "reconcile.py": "d93a9906f479e7bb299acc6508dbc8def4bf8e5925cd836f4944a91ea1fd678a",
+    "regime.py": "13ec28424208e7c78e19e24da35831ce3724ae454eccad4797f0ed3707c03118",
+    "requirements.txt": "4c96e5fb9e60a6a5c92394cf939fa43b3a396d992f9f656b8b9b6a363b8e9dab",
+    "research.py": "70e7acdb4290d81dd36cae08361b5777eb26aefcbb6e5ba3fed0c5a546327192",
+    "reservations.py": "4c5b25faecb2395190ac3ee344987cb0324b633206ea46f30acc34501bcd7d41",
+    "scanner.py": "e079c7d4ea072dd8980af0d5cdb84bb9161b2068c230a7e34bbf361eb65424a0",
+    "shorts.py": "f5018d3d6905909bdd070708b16488bccdfce18bbe6e5c97d1131bc1d725d219",
+    "strategies.py": "82b939069b6f11727301209c3fc7b2db8c81e2d11402d4f12e9eb7b0f6455f7d",
+    "strategy_demo.py": "d2e25db3930223c1b281c6474ed9afac221bb60019cb1a0f63ed32a45398d16e",
+    "test_capital.py": "9facd2545130b7dca200835bba23d75a3e990f312cae97a0e611323211bc605f",
+    "test_capital_risk.py": "cd474a6eb0b31792636a1d8cbdbb06ec1daee602449d3eabc5fd41913b15b524",
+    "test_collector.py": "b38f2456754888b49a200652966d5d076f7741744caeee95baad53001b46d076",
+    "test_commitments.py": "fae8e6093b785372b4aed5af757f923723776630e7ddaae50e143533342eb051",
+    "test_context_veto.py": "85b75aef4d6cb9eb80b08443d9ba434ebb8ca3b55b3e022ba0cb0a118b2233b4",
+    "test_continuity.py": "4f8d025f9dccaa655587f443568a15d5eadc8e7759b177c5ccbca301cfc7afb9",
+    "test_cycle_veto.py": "9785b3d9114f2e6d0b7d403c8d971ed2acfb63b80cbcbffef316b91f15d75ea6",
+    "test_independent.py": "9b2cd2d51f67c7a16a4bd8448e2a343daa8de195d0ea970dbc6dafceff108fbb",
+    "test_integrity.py": "35da3c48103a68175c8689f3e2c92f6f8d8ff976aef4e1fef61163c02fa05ec0",
+    "test_intel_experiment.py": "4c744107ba14ac821cf62be7c927fff6f26482ea5962447c09e7fbdcb9ac8053",
+    "test_intel_facts.py": "f105ba41394e31274c09387256dfddc1f48aee48e588921d1db3c0e89c39bfa2",
+    "test_intel_feed.py": "0eb8df2720958672b89cabb637b78ed9797c7efc5f8a30405ed1062c372fe562",
+    "test_intelligence.py": "e768758b38ac4448e9c72382f0124b6a2ed5b0e3ab8cede535e77938154d84f7",
+    "test_intraday.py": "437715b9e0747f743f6963bbd4ee89b6aa91e20c522dd6c65d4e149d8113c1b2",
+    "test_lab.py": "debb72e4ee375b2906588584936cf8931f2cf50642309ddae20b51667f3e60ba",
+    "test_ledger.py": "2c6eb2841c8b919f935074ef71407498bc746b6a8d8404c2e6f9104d8a1803e2",
+    "test_market.py": "d2851aee605f7c391736f984ce4d996b721f5181eea87c0171a6daace68e8200",
+    "test_market_intelligence.py": "95b35ce87721e55192854b782be67a383886931749875bea0a75e688a14abddf",
+    "test_paper.py": "9a04c3963c0d9f51e884c4ae8925da16e35e3b45138ce99946fc7b840304a4db",
+    "test_paper_broker.py": "cc7e819cbcfadef9f11bb3ba40d42657c42d2fbf1bdf79823582910fabfc46c3",
+    "test_paper_decision.py": "c8bb6f83c94a3e86fda0efc31e6871deda2a4f45125b97ca0cd33d8a63ab0073",
+    "test_paper_execution.py": "9f476b7f79c0a5e2860940528abe4ec5c109a0e82bd535d9603f24107cd727db",
+    "test_paper_supervisor.py": "3ca8fee2be5fc98146c6da4082f5ff53aae5fbfe800341d7465394d8428be59c",
+    "test_patterns.py": "83be0d8d7271493a4d2a0e8b47327e7d163d464b141ce6929a696411445845d3",
+    "test_pipeline.py": "ff8bde22849040734f78253c957525ce9459b704510941ce0fe9101f544c0ee7",
+    "test_portfolio.py": "23c7239939104e840e94dab93f14fbfb1e7914f75a7bf02a33e818606eb0d9ab",
+    "test_protocol.py": "8676d6fa341dedc44a4202daee78c5d064fc22f40f5f852bd98b8b7265235c9c",
+    "test_quality.py": "cdfa5ca10e879ba89b054423f7b13736110e8865ab57a66fe3b764a7f985e84e",
+    "test_quant.py": "ddc0e30778d6616df03942019d51e8c95e182a65570ce37b962058cb85c4d9cc",
+    "test_readiness.py": "a5a40f6cc0a39b6d283f008c6e4235466df125b64a101ed95c1daa0e33b017d2",
+    "test_reconcile.py": "514f816080700c4a17f6597bb4f87cc1b5a7229ed89594411b54bb1489d105ef",
+    "test_regime.py": "0528a2fa101f48b0576b79fbbcf38fc01e7051819876861a4ddbe9d23ebd3c1d",
+    "test_research.py": "83602b4c54528a3b00848417900ea8c99ec2178e87d9c01138630445fbe7168c",
+    "test_reservations.py": "daa5710ee840f668b205a4a79cdbb379ba3994bf5e3c8688ab175f5b438e179d",
+    "test_scanner.py": "071582604a0a097ff65c545a2d56223061a59f2625313ff46736c9567cf00aa0",
+    "test_shorts.py": "ed3d1ecf9297ff39a0ad632dd6ecef7846a683a12fea9d77998d94d077290308",
+    "test_strategies.py": "c8180d93bf59a05ed0130a28b95e6b9c6b90465c767216ffae787281a7426fab",
+    "test_validator.py": "35c13b84a2c6213a1843aae288d075bd47a7d83b0b89b55290a4a94dc6d06406",
+    "validator.py": "5fe6b6cec941f7f1bfc8f1d605a18ee26b7e784dfa05ea472371bc6715e06924"
+  },
+  "tests": 229,
+  "matrix": {
+    "R01": {
+      "status": "passed",
+      "tests": [
+        "test_continuity::test_r01_restore_cannot_undo_halt"
+      ]
+    },
+    "R02": {
+      "status": "passed",
+      "tests": [
+        "test_continuity::test_r03_order_after_backup",
+        "test_reconcile::test_external_order"
+      ]
+    },
+    "R03": {
+      "status": "passed",
+      "tests": [
+        "test_continuity::test_r03_order_after_backup"
+      ]
+    },
+    "R04": {
+      "status": "passed",
+      "tests": [
+        "test_commitments::test_r04",
+        "test_commitments::test_fee_changes_cash_floor",
+        "test_commitments::test_a04_separate_fees[x-110-y-6]",
+        "test_commitments::test_a04_separate_fees[y-15-x-104]"
+      ]
+    },
+    "R05": {
+      "status": "passed",
+      "tests": [
+        "test_commitments::test_r05"
+      ]
+    },
+    "R06": {
+      "status": "passed",
+      "tests": [
+        "test_quality::test_r06"
+      ]
+    },
+    "R07": {
+      "status": "passed",
+      "tests": [
+        "test_capital_risk::test_t06"
+      ]
+    },
+    "R08": {
+      "status": "passed",
+      "tests": [
+        "test_capital_risk::test_t06"
+      ]
+    },
+    "R09": {
+      "status": "passed",
+      "tests": [
+        "test_commitments::test_r09"
+      ]
+    },
+    "R10": {
+      "status": "passed",
+      "tests": [
+        "test_paper_decision::test_r10_reference",
+        "test_scanner::test_a11_reference_identity[SPY]",
+        "test_scanner::test_a11_reference_identity[spy]",
+        "test_scanner::test_a11_reference_identity[SPY ]",
+        "test_scanner::test_a11_reference_identity[  sPy ]",
+        "test_scanner::test_a11_reference_identity[qqq]",
+        "test_scanner::test_a11_renamed",
+        "test_scanner::test_a11_catalog"
+      ]
+    },
+    "R11": {
+      "status": "passed",
+      "tests": [
+        "test_integrity::test_r11",
+        "test_integrity::test_overlapping_writers",
+        "test_integrity::test_a05_gate[shift]",
+        "test_integrity::test_a05_gate[protocol]",
+        "test_integrity::test_a05_gate[content]",
+        "test_integrity::test_a05_gate[benchmark]",
+        "test_integrity::test_a05_gate[signal]",
+        "test_integrity::test_a05_gate[cut]",
+        "test_integrity::test_a05_gate[owner]"
+      ]
+    },
+    "R12": {
+      "status": "passed",
+      "tests": [
+        "test_integrity::test_r12"
+      ]
+    },
+    "R13": {
+      "status": "passed",
+      "tests": [
+        "test_context_veto::test_a07_failed_seal[early]",
+        "test_context_veto::test_a07_failed_seal[malformed]",
+        "test_context_veto::test_a07_failed_seal[missing]",
+        "test_context_veto::test_a07_failed_seal[nan]",
+        "test_context_veto::test_a07_unknown",
+        "test_intel_feed::test_calendar"
+      ]
+    },
+    "R14": {
+      "status": "passed",
+      "tests": [
+        "test_quality::test_r14"
+      ]
+    },
+    "R15": {
+      "status": "passed",
+      "tests": [
+        "test_paper_decision::test_r15_r20[missing_cycle]",
+        "test_paper_decision::test_r15_r20[calendar:missing_calendar]",
+        "test_paper_decision::test_r15_r20[ineligible]",
+        "test_paper_decision::test_r15_r20[conflict]",
+        "test_paper_decision::test_r15_r20[signal_changed]"
+      ]
+    },
+    "R16": {
+      "status": "passed",
+      "tests": [
+        "test_quality::test_r16"
+      ]
+    },
+    "R17": {
+      "status": "passed",
+      "tests": [
+        "test_paper_decision::test_r17[2024-03-16T00:00Z]",
+        "test_paper_decision::test_r17[2024-03-16T15:00Z]",
+        "test_paper_decision::test_r17[2024-07-04T15:00Z]",
+        "test_paper_decision::test_r17[2024-11-29T18:00Z]",
+        "test_paper_decision::test_r17[2024-03-12T13:29Z]"
+      ]
+    },
+    "R18": {
+      "status": "passed",
+      "tests": [
+        "test_commitments::test_r18[unsent]",
+        "test_commitments::test_r18[unknown]",
+        "test_commitments::test_r18[pending]",
+        "test_commitments::test_r18[submitting]"
+      ]
+    },
+    "R19": {
+      "status": "passed",
+      "tests": [
+        "test_quality::test_r19"
+      ]
+    },
+    "R20": {
+      "status": "passed",
+      "tests": [
+        "test_cycle_veto::test_a02_separate[False]",
+        "test_cycle_veto::test_a02_separate[True]",
+        "test_cycle_veto::test_a02_reopened",
+        "test_cycle_veto::test_idempotent",
+        "test_cycle_veto::test_concurrent_seals",
+        "test_cycle_veto::test_staged_veto",
+        "test_paper_decision::test_r15_r20[missing_cycle]",
+        "test_paper_decision::test_r15_r20[calendar:missing_calendar]",
+        "test_paper_decision::test_r15_r20[ineligible]",
+        "test_paper_decision::test_r15_r20[conflict]",
+        "test_paper_decision::test_r15_r20[signal_changed]"
+      ]
+    },
+    "R21": {
+      "status": "passed",
+      "tests": [
+        "test_paper_decision::test_r21"
+      ]
+    },
+    "T01": {
+      "status": "passed",
+      "tests": [
+        "test_commitments::test_r04",
+        "test_ledger::test_t01_t02_t04"
+      ]
+    },
+    "T02": {
+      "status": "passed",
+      "tests": [
+        "test_ledger::test_t01_t02_t04"
+      ]
+    },
+    "T03": {
+      "status": "passed",
+      "tests": [
+        "test_commitments::test_two_writers",
+        "test_reservations::test_t03_concurrent"
+      ]
+    },
+    "T04": {
+      "status": "passed",
+      "tests": [
+        "test_ledger::test_t01_t02_t04"
+      ]
+    },
+    "T05": {
+      "status": "passed",
+      "tests": [
+        "test_commitments::test_fee_changes_cash_floor",
+        "test_portfolio::test_t05"
+      ]
+    },
+    "T06": {
+      "status": "passed",
+      "tests": [
+        "test_capital_risk::test_t06"
+      ]
+    },
+    "T07": {
+      "status": "passed",
+      "tests": [
+        "test_commitments::test_sequence[1-1]",
+        "test_commitments::test_sequence[1--1]",
+        "test_commitments::test_sequence[2-1]",
+        "test_commitments::test_sequence[2--1]",
+        "test_commitments::test_sequence[3-1]",
+        "test_commitments::test_sequence[3--1]",
+        "test_regime::test_recheck_and_recall"
+      ]
+    },
+    "T08": {
+      "status": "passed",
+      "tests": [
+        "test_scanner::test_absences_and_universe",
+        "test_validator::test_adjustment[2-0-10]",
+        "test_validator::test_adjustment[1-1-19]",
+        "test_validator::test_adjustment[2-1-9]"
+      ]
+    },
+    "T09": {
+      "status": "passed",
+      "tests": [
+        "test_integrity::test_r12",
+        "test_quality::test_r16",
+        "test_validator::test_t09_t24[change0-future]",
+        "test_validator::test_t09_t24[change1-future]",
+        "test_validator::test_t09_t24[change2-invalid_time]",
+        "test_validator::test_t09_t24[change3-invalid_time]",
+        "test_validator::test_t09_t24[change4-missing_number]",
+        "test_validator::test_t09_t24[change5-ohlc]",
+        "test_validator::test_t09_t24[change6-non_finite]",
+        "test_validator::test_t09_t24[change7-corporate_action]",
+        "test_validator::test_t09_t24[change8-corporate_action]",
+        "test_validator::test_t09_t24[change9-volume_or_quote]"
+      ]
+    },
+    "T10": {
+      "status": "passed",
+      "tests": [
+        "test_reservations::test_t10_expiry_and_replay"
+      ]
+    },
+    "T11": {
+      "status": "passed",
+      "tests": [
+        "test_paper_execution::test_t11",
+        "test_reconcile::test_t11_t12_t13"
+      ]
+    },
+    "T12": {
+      "status": "passed",
+      "tests": [
+        "test_paper_broker::test_t12",
+        "test_reconcile::test_t11_t12_t13"
+      ]
+    },
+    "T13": {
+      "status": "passed",
+      "tests": [
+        "test_reconcile::test_t11_t12_t13"
+      ]
+    },
+    "T14": {
+      "status": "passed",
+      "tests": [
+        "test_reconcile::test_t14_and_settlement"
+      ]
+    },
+    "T15": {
+      "status": "passed",
+      "tests": [
+        "test_regime::test_t15[1]",
+        "test_regime::test_t15[-1]"
+      ]
+    },
+    "T16": {
+      "status": "passed",
+      "tests": [
+        "test_paper_decision::test_r21",
+        "test_paper_execution::test_t16_t22"
+      ]
+    },
+    "T17": {
+      "status": "passed",
+      "tests": [
+        "test_reconcile::test_t17_t18"
+      ]
+    },
+    "T18": {
+      "status": "passed",
+      "tests": [
+        "test_reconcile::test_t17_t18"
+      ]
+    },
+    "T19": {
+      "status": "passed",
+      "tests": [
+        "test_capital_risk::test_t19[9999-NORMAL]",
+        "test_capital_risk::test_t19[10000-PAUSED]",
+        "test_capital_risk::test_t19[50000-REDUCE_ONLY]",
+        "test_capital_risk::test_t19[80000-HALTED]",
+        "test_quality::test_watch"
+      ]
+    },
+    "T20": {
+      "status": "passed",
+      "tests": [
+        "test_paper_broker::test_t20"
+      ]
+    },
+    "T21": {
+      "status": "passed",
+      "tests": [
+        "test_intel_facts::test_t21"
+      ]
+    },
+    "T22": {
+      "status": "passed",
+      "tests": [
+        "test_paper_execution::test_t16_t22"
+      ]
+    },
+    "T23": {
+      "status": "passed",
+      "tests": [
+        "test_capital::test_t23_projected[61-PAUSED]",
+        "test_capital::test_t23_projected[101-REDUCE_ONLY]",
+        "test_capital_risk::test_t23_t28"
+      ]
+    },
+    "T24": {
+      "status": "passed",
+      "tests": [
+        "test_validator::test_t09_t24[change0-future]",
+        "test_validator::test_t09_t24[change1-future]",
+        "test_validator::test_t09_t24[change2-invalid_time]",
+        "test_validator::test_t09_t24[change3-invalid_time]",
+        "test_validator::test_t09_t24[change4-missing_number]",
+        "test_validator::test_t09_t24[change5-ohlc]",
+        "test_validator::test_t09_t24[change6-non_finite]",
+        "test_validator::test_t09_t24[change7-corporate_action]",
+        "test_validator::test_t09_t24[change8-corporate_action]",
+        "test_validator::test_t09_t24[change9-volume_or_quote]"
+      ]
+    },
+    "T25": {
+      "status": "passed",
+      "tests": [
+        "test_ledger::test_t25"
+      ]
+    },
+    "T26": {
+      "status": "passed",
+      "tests": [
+        "test_paper_execution::test_t26"
+      ]
+    },
+    "T27": {
+      "status": "passed",
+      "tests": [
+        "test_market::test_t27",
+        "test_paper_decision::test_r17[2024-03-16T00:00Z]",
+        "test_paper_decision::test_r17[2024-03-16T15:00Z]",
+        "test_paper_decision::test_r17[2024-07-04T15:00Z]",
+        "test_paper_decision::test_r17[2024-11-29T18:00Z]",
+        "test_paper_decision::test_r17[2024-03-12T13:29Z]",
+        "test_paper_decision::test_refresh_at_submit[coverage]",
+        "test_paper_decision::test_refresh_at_submit[early_close]",
+        "test_paper_decision::test_refresh_at_submit[calendar]"
+      ]
+    },
+    "T28": {
+      "status": "passed",
+      "tests": [
+        "test_capital_risk::test_t23_t28"
+      ]
+    },
+    "T29": {
+      "status": "excluded",
+      "reason": "Sin autorización ni adaptador real"
+    },
+    "T30": {
+      "status": "passed",
+      "tests": [
+        "test_paper_decision::test_partial_disconnect_halt_restore",
+        "test_paper_supervisor::test_t30"
+      ]
+    }
+  },
+  "success": true,
+  "live_authorized": false
+}

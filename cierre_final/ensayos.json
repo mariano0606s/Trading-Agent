@@ -1,0 +1,78 @@
+{
+  "conflicts": [
+    {
+      "side": 1,
+      "old_orders": 0,
+      "new_reserved": 1,
+      "expired_at_30": true
+    },
+    {
+      "side": -1,
+      "old_orders": 0,
+      "new_reserved": 1,
+      "expired_at_30": true
+    }
+  ],
+  "fees": [
+    {
+      "side": 1,
+      "paid": "x",
+      "pending_cents": 6,
+      "free_cents": 959885,
+      "status": "HALTED",
+      "orders": 1
+    },
+    {
+      "side": 1,
+      "paid": "y",
+      "pending_cents": 102,
+      "free_cents": 959885,
+      "status": "HALTED",
+      "orders": 1
+    },
+    {
+      "side": -1,
+      "paid": "x",
+      "pending_cents": 9,
+      "free_cents": 959881,
+      "status": "HALTED",
+      "orders": 1
+    },
+    {
+      "side": -1,
+      "paid": "y",
+      "pending_cents": 103,
+      "free_cents": 959881,
+      "status": "HALTED",
+      "orders": 1
+    }
+  ],
+  "causal": {
+    "closes": [
+      149,
+      150,
+      151
+    ],
+    "entry": 149.0745,
+    "filled": 3
+  },
+  "rates": {
+    "observations": 4,
+    "borrow": 0.9994999999999999
+  },
+  "supervision": {
+    "age5": "PAPER",
+    "age6": "PAUSED_ENTRIES",
+    "protected": 1,
+    "remaining": 2,
+    "six": true,
+    "seven": false
+  },
+  "calendar_change": {
+    "status": "REJECTED",
+    "orders": 0
+  },
+  "renamed": [
+    "reference"
+  ]
+}
