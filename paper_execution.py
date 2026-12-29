@@ -68,33 +68,43 @@ class Executor:
         self.cap.log(db,b,"reject",dict(reason=reason,cutoff=p["cutoff"],released=released))
 
     def seal_cycle(self,signals,rows,documents,now):
-        signals,rows,documents=list(signals),list(rows),list(documents)
-        request=fingerprint([[asdict(s) for s in signals],rows,documents,self.policy])
         with self.cap.transaction(now,cutoff=True) as (db,b):
             p=b["paper"]
             prior=p.get("cutoff",p.get("cycle",{}))
-            if now==prior.get("at"):
-                if prior.get("request")==request and not prior.get("veto"):
-                    return prior["id"]
-                p.setdefault("cutoff",dict(at=now))
-                self._invalidate(db,b,"cycle_conflict")
-            else:
-                cycle=decision.seal(b,signals,rows,documents,self.policy)
+            try:
+                signals,rows,documents=list(signals),list(rows),list(documents)
+                request=fingerprint([[asdict(s) for s in signals],rows,documents,self.policy])
+                if now==prior.get("at"):
+                    if prior.get("request")==request and not prior.get("veto"):
+                        return prior["id"]
+                    reason="cycle_conflict"
+                    error="Ciclo ya cerrado o vetado"
+                else:
+                    cycle=decision.seal(b,signals,rows,documents,self.policy)
+                    reason=None
+            except (TypeError,ValueError,KeyError,OverflowError,AttributeError) as exc:
+                reason="invalid_context"
+                error=f"Contexto inválido: {exc}"
+            if reason is None:
                 p.update(cycle=cycle,updates=[],cutoff=dict(at=now,request=request,id=cycle["id"]))
                 self.cap.log(db,b,"cycle",cycle)
                 return cycle["id"]
-        # Lanzar después de confirmar el veto en el libro y en el diario.
-        raise ValueError("Ciclo ya cerrado o vetado")
+            if prior.get("at")!=now or "cutoff" not in p:
+                p["cutoff"]=dict(at=now)
+            self._invalidate(db,b,reason)
+        # Confirmar la invalidación en el libro y el diario antes de informar el fallo.
+        raise ValueError(error)
 
     def update_context(self,documents,now):
         with self.cap.transaction(now) as (db,b):
             p=b["paper"]
             if "cycle" not in p:
                 raise ValueError("Sin ciclo")
-            updates=p["updates"]+list(documents)
             try:
+                updates=p["updates"]+list(documents)
+                fingerprint(updates)
                 decision.Intelligence(p["cycle"]["documents"]+updates)
-            except (ValueError,TypeError,KeyError):
+            except (ValueError,TypeError,KeyError,OverflowError):
                 p.setdefault("cutoff",dict(at=p["cycle"]["at"]))
                 self._invalidate(db,b,"invalid_context")
                 p["recovery"]=True
