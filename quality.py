@@ -10,8 +10,13 @@ from xml.etree import ElementTree
 
 ROOT=Path(__file__).resolve().parent
 EXTRA={
+    "R20":["test_a02_separate","test_a02_reopened","test_concurrent_seals",
+           "test_staged_veto","test_idempotent"],
+    "R04":["test_a04_separate_fees","test_fee_changes_cash_floor"],
+    "R11":["test_a05_gate","test_overlapping_writers"],
+    "R10":["test_a11_reference_identity","test_a11_renamed","test_a11_catalog"],
     "R02":["test_r03_order_after_backup","test_external_order"],
-    "R07":["test_t06"],"R08":["test_t06"],"R13":["test_calendar"],
+    "R07":["test_t06"],"R08":["test_t06"],"R13":["test_calendar","test_a07_failed_seal","test_a07_unknown"],
     "T01":["test_r04"],"T03":["test_two_writers"],"T05":["test_fee_changes_cash_floor"],
     "T07":["test_sequence","test_recheck_and_recall"],"T08":["test_adjustment","test_absences_and_universe"],
     "T09":["test_r12","test_r16"],"T16":["test_r21"],"T19":["test_watch"],

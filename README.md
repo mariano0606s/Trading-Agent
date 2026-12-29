@@ -86,3 +86,7 @@ Consultar [Inteligencia financiera](INTELIGENCIA.md) para reproducir la comparac
 ## Fase 7
 
 Consultar [Consolidación y pruebas de regresión](FASE_7.md) para el contrato PAPER-2, la restauración con diario y los hitos pendientes.
+
+## Fase 7.1
+
+Consultar [Correcciones y evidencia de los cinco hitos](FASE_7_1.md) para reproducir la verificación de A02, A07, A04, A05 y A11.

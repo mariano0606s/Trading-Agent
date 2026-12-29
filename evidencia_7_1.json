@@ -1,0 +1,121 @@
+{
+  "recovery": [
+    {
+      "status": "HALTED",
+      "position": 2,
+      "reserved": 3,
+      "orders": 1
+    },
+    {
+      "status": "HALTED",
+      "position": 2,
+      "reserved": 3,
+      "orders": 1
+    }
+  ],
+  "conflict": {
+    "second": "Ciclo ya cerrado o vetado",
+    "first": 0,
+    "status": "Sin reserva del ciclo",
+    "orders": 0
+  },
+  "reopened": {
+    "before": {
+      "qty": 0,
+      "reason": "conflict"
+    },
+    "update": false,
+    "reconciled": true,
+    "qty": 0,
+    "status": "Sin reserva del ciclo"
+  },
+  "commissions": [
+    {
+      "confirmed": "x",
+      "accrued": 6,
+      "free": 949884
+    },
+    {
+      "confirmed": "y",
+      "accrued": 0,
+      "free": 949884
+    }
+  ],
+  "reuse": {
+    "trial": "Acceso al conjunto reservado rechazado: Datos o protocolo incompatibles con el conjunto reservado",
+    "state": null,
+    "overlap": 40
+  },
+  "invalid_calendar": {
+    "notice": "Contexto inválido: Ventana de calendario incompleta",
+    "status": "Sin reserva del ciclo",
+    "alerts": [
+      {
+        "ts": 1710165601,
+        "reason": "invalid_context"
+      }
+    ]
+  },
+  "scanner": {
+    "SPY": false,
+    "spy": false,
+    "SPY ": false
+  },
+  "suite": {
+    "tests": 229,
+    "success": true,
+    "scenarios": {
+      "R01": "passed",
+      "R02": "passed",
+      "R03": "passed",
+      "R04": "passed",
+      "R05": "passed",
+      "R06": "passed",
+      "R07": "passed",
+      "R08": "passed",
+      "R09": "passed",
+      "R10": "passed",
+      "R11": "passed",
+      "R12": "passed",
+      "R13": "passed",
+      "R14": "passed",
+      "R15": "passed",
+      "R16": "passed",
+      "R17": "passed",
+      "R18": "passed",
+      "R19": "passed",
+      "R20": "passed",
+      "R21": "passed",
+      "T01": "passed",
+      "T02": "passed",
+      "T03": "passed",
+      "T04": "passed",
+      "T05": "passed",
+      "T06": "passed",
+      "T07": "passed",
+      "T08": "passed",
+      "T09": "passed",
+      "T10": "passed",
+      "T11": "passed",
+      "T12": "passed",
+      "T13": "passed",
+      "T14": "passed",
+      "T15": "passed",
+      "T16": "passed",
+      "T17": "passed",
+      "T18": "passed",
+      "T19": "passed",
+      "T20": "passed",
+      "T21": "passed",
+      "T22": "passed",
+      "T23": "passed",
+      "T24": "passed",
+      "T25": "passed",
+      "T26": "passed",
+      "T27": "passed",
+      "T28": "passed",
+      "T29": "excluded",
+      "T30": "passed"
+    }
+  }
+}
