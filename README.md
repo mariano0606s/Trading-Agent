@@ -82,3 +82,7 @@ Consultar [Operación simulada](OPERACION_SIMULADA.md) para probar ejecución, c
 ## Fase 6
 
 Consultar [Inteligencia financiera](INTELIGENCIA.md) para reproducir la comparación del calendario, las noticias y el modelo local.
+
+## Fase 7
+
+Consultar [Consolidación y pruebas de regresión](FASE_7.md) para el contrato PAPER-2, la restauración con diario y los hitos pendientes.

@@ -46,3 +46,7 @@ La pausa de entradas permite reducciones verificadas. El bloqueo total detiene n
 La conciliación usa una base separada del mercado simulado, con las últimas versiones de las ejecuciones y cargos acumulados por ejecución. Se necesita un extracto completo. Una discrepancia no resuelta mantiene el bloqueo. Las alertas son locales y las comprobaciones se ejecutan al invocarlas. No existe vigilancia continua ni envío externo de avisos.
 
 El simulador no estima probabilidad de ejecución, prioridad en cola, latencia real ni soporte de órdenes relacionadas del bróker. Las salidas se inyectan como eventos y no hay cancelación mutua garantizada. La liquidación y el préstamo son supuestos de prueba. No se han validado credenciales, conectividad real, extractos externos, objetivos de recuperación en producción ni rentabilidad.
+
+## Actualización de fase 7
+
+[PAPER-2](FASE_7.md) exige cerrar el ciclo antes de reservar. Conservar market.sqlite.continuity.sqlite junto al mercado. La restauración incorpora las órdenes posteriores al respaldo registradas en el diario, concilia el extracto y exige revisión explícita antes de reanudar. Las órdenes ajenas al diario siguen bloqueando la cuenta.
