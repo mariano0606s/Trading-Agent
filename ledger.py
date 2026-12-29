@@ -23,8 +23,9 @@ def balances(book):
             long += value
         else:
             short += value
-            proceeds += pos["price"]*pos["qty"]
-            locked += max(pos["price"]*pos["qty"],value)
+            basis = pos.get("basis",pos["price"]*pos["qty"])
+            proceeds += basis
+            locked += max(basis,value)
     reserved = sum(o["hold"] for o in book["orders"].values())
     pending = sum(book["pending"].values())
     settled = book["settled"]
