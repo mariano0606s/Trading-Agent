@@ -29,10 +29,13 @@ class Capital:
                 raise ValueError("Configuración de la cuenta incompatible")
 
     @contextmanager
-    def transaction(self,ts):
+    def transaction(self,ts,*,cutoff=False):
         with closing(sqlite3.connect(self.path,timeout=10)) as db, db:
             cursor = attach(db,self.journal)
             state = json.loads(db.execute("SELECT state FROM account").fetchone()[0])
+            # Un segundo sello tardío puede vetar el corte activo sin atrasar el reloj.
+            if cutoff and type(ts) is int and ts==state.get("paper",{}).get("cutoff",{}).get("at"):
+                ts=max(ts,state.get("clock",0))
             if type(ts) is not int or ts<state.get("clock",0):
                 raise ValueError("Reloj de simulación inválido")
             state["clock"]=ts

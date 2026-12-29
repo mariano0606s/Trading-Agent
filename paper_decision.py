@@ -24,8 +24,6 @@ def seal(book,signals,rows,documents,policy):
     now=book["clock"]
     if not signals or len({s.intent for s in signals})!=len(signals) or any(s.at!=now for s in signals):
         raise ValueError("Ciclo incompleto o cortes incompatibles")
-    if book["paper"].get("cycle",{}).get("at",-1)>=now:
-        raise ValueError("Ciclo ya cerrado")
     at=datetime.fromtimestamp(now,NY)
     day=session(now)
     cfg=tomllib.loads(Path(__file__).with_name("config.toml").read_text())
@@ -73,8 +71,11 @@ def check(book,signal,policy,expected=None):
     p=book["paper"]
     if "heartbeat" in p and book["clock"]-p["heartbeat"]>5:
         return "heartbeat_lost"
+    cutoff=p.get("cutoff",{})
+    if cutoff.get("veto"):
+        return cutoff["veto"]
     c=p.get("cycle")
-    if not c or c["at"]!=signal.at or (expected is not None and expected!=c["id"]):
+    if not c or cutoff.get("id")!=c["id"] or c["at"]!=signal.at or (expected is not None and expected!=c["id"]):
         return "missing_cycle"
     if fingerprint({k:v for k,v in c.items() if k!="id"})!=c["id"]:
         return "cycle_changed"

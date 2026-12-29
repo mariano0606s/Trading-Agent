@@ -56,12 +56,35 @@ class Executor:
         if entry and (p["pause"] or b["mode"]!="NORMAL"):
             raise ValueError("Entradas pausadas")
 
+    def _invalidate(self,db,b,reason):
+        p=b["paper"]
+        p["cutoff"]["veto"]=p["cutoff"].get("veto") or reason
+        p.pop("cycle",None)
+        # Solo liberar intenciones sin evidencia de inicio de envío.
+        released=[key for key in b["orders"] if key not in p["tickets"]]
+        for key in released:
+            del b["orders"][key]
+        p["alerts"].append(dict(ts=b["clock"],reason=reason))
+        self.cap.log(db,b,"reject",dict(reason=reason,cutoff=p["cutoff"],released=released))
+
     def seal_cycle(self,signals,rows,documents,now):
-        with self.cap.transaction(now) as (db,b):
-            cycle=decision.seal(b,list(signals),list(rows),list(documents),self.policy)
-            b["paper"].update(cycle=cycle,updates=[])
-            self.cap.log(db,b,"cycle",cycle)
-            return cycle["id"]
+        signals,rows,documents=list(signals),list(rows),list(documents)
+        request=fingerprint([[asdict(s) for s in signals],rows,documents,self.policy])
+        with self.cap.transaction(now,cutoff=True) as (db,b):
+            p=b["paper"]
+            prior=p.get("cutoff",p.get("cycle",{}))
+            if now==prior.get("at"):
+                if prior.get("request")==request and not prior.get("veto"):
+                    return prior["id"]
+                p.setdefault("cutoff",dict(at=now))
+                self._invalidate(db,b,"cycle_conflict")
+            else:
+                cycle=decision.seal(b,signals,rows,documents,self.policy)
+                p.update(cycle=cycle,updates=[],cutoff=dict(at=now,request=request,id=cycle["id"]))
+                self.cap.log(db,b,"cycle",cycle)
+                return cycle["id"]
+        # Lanzar después de confirmar el veto en el libro y en el diario.
+        raise ValueError("Ciclo ya cerrado o vetado")
 
     def update_context(self,documents,now):
         with self.cap.transaction(now) as (db,b):
@@ -72,9 +95,9 @@ class Executor:
             try:
                 decision.Intelligence(p["cycle"]["documents"]+updates)
             except (ValueError,TypeError,KeyError):
-                del p["cycle"]
-                alert(p,now,"invalid_context")
-                self.cap.log(db,b,"reject",dict(reason="invalid_context"))
+                p.setdefault("cutoff",dict(at=p["cycle"]["at"]))
+                self._invalidate(db,b,"invalid_context")
+                p["recovery"]=True
                 return False
             p["updates"]=updates
             self.cap.log(db,b,"context",dict(cycle=p["cycle"]["id"],updates=updates))
