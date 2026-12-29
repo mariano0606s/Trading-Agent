@@ -47,7 +47,9 @@ class Capital:
         db.execute("INSERT INTO events(ts,action,detail,snapshot) VALUES(?,?,?,?)",
                    (b["clock"],action,json.dumps(detail),json.dumps(summary)))
 
-    def reserve(self,s,now,exact=None):
+    def reserve(self,s,now,exact=None,*,cycle_fees=0):
+        if type(cycle_fees) is not int or cycle_fees < 0:
+            raise ValueError("Provisión de costos inválida")
         with self.transaction(now) as (db,b):
             def reject(reason):
                 self.log(db,b,"reject",dict(signal=asdict(s),reason=reason))
@@ -56,18 +58,19 @@ class Capital:
                 return reject("duplicate")
             risk_qty,upper = proposed_size(b,s)
             if exact is None:
-                qty,limit = fit(b,s,upper,now,self.groups)
+                qty,limit = fit(b,s,upper,now,self.groups,cycle_fees)
                 if not qty:
-                    return reject(limit)
+                    return reject(veto(b,s,s.lot,now,self.groups,cycle_fees) or limit)
             else:
                 qty,limit = exact,None
-            reason = veto(b,s,qty,now,self.groups)
+            reason = veto(b,s,qty,now,self.groups,cycle_fees)
             if reason:
                 return reject(reason)
             q = quote(s,qty)
             expiry = min(now+30,s.expires,s.borrow_until if s.side<0 else s.expires)
             digest = fingerprint([asdict(s),qty,b["profile"],expiry])
-            approval = dict(q,expires=expiry,approval=digest,by_risk=risk_qty,limit=limit)
+            approval = dict(q,expires=expiry,approval=digest,by_risk=risk_qty,limit=limit,
+                            cycle_fee_buffer=cycle_fees)
             b["orders"][s.intent]=approval
             self.log(db,b,"reserve",dict(signal=asdict(s),approval=approval))
             return approval
@@ -84,8 +87,19 @@ class Capital:
             with self.transaction(now) as (db,state):
                 self.log(db,state,"skip",skip)
         results = {key:dict(qty=0,reason=v) for key,v in skip.items()}
+        # Cota conservadora del costo de las otras entradas antes de cada fill.
+        # Solo cambia el denominador de los límites. El libro cobra cada costo una vez.
+        fees = {}
         for s in selected:
-            results[s.intent]=self.reserve(s,now)
+            _,upper = proposed_size(b,s)
+            if upper and not veto(b,s,s.lot,now,self.groups):
+                fees[s.intent] = quote(s,upper)["fees"]
+        pending = sum(o["fees"] for o in b["orders"].values())
+        slots = max(0,6-len(blocked))
+        for s in selected:
+            others = sorted((v for k,v in fees.items() if k!=s.intent),reverse=True)
+            buffer = pending+sum(others[:max(0,slots-1)])
+            results[s.intent]=self.reserve(s,now,cycle_fees=buffer)
         return results
 
     def fill(self,s,qty,now):
@@ -110,6 +124,13 @@ class Capital:
                 symbol,price = args
                 amount(price)
                 b["positions"][symbol]["mark"]=price
+            elif action=="marks":
+                prices, = args
+                if set(prices)!=set(b["positions"]):
+                    raise ValueError("Faltan precios de la cartera")
+                for symbol,price in prices.items():
+                    amount(price)
+                    b["positions"][symbol]["mark"]=price
             elif action=="cancel":
                 del b["orders"][args[0]]
             elif action=="period":

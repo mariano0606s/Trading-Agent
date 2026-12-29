@@ -39,6 +39,8 @@ def unit_value(book):
 
 
 def flow(book, cents):
+    if type(cents) is not int:
+        raise ValueError("Flujo inválido")
     amount(abs(cents))
     before = unit_value(book)
     bal = balances(book)

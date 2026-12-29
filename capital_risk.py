@@ -41,10 +41,12 @@ def monitor(book):
     day = 1-value/Fraction(book["day"])
     week = 1-value/Fraction(book["week"])
     b = balances(book)
+    projected = b["gross"]+sum(o["qty"]*o["price"] for o in book["orders"].values())
     level = 0
-    if day >= Fraction(1,100) or week >= Fraction(2,100):
+    if (day >= Fraction(1,100) or week >= Fraction(2,100)
+            or projected*100 > b["nav"]*60 or b["free"]*5 < b["nav"]):
         level = 1
-    if dd >= Fraction(5,100) or b["gross"] > b["nav"] or b["free"] < 0:
+    if dd >= Fraction(5,100) or projected > b["nav"] or b["free"] < 0:
         level = 2
     if dd >= Fraction(8,100) or value <= 0:
         level = 3
@@ -52,8 +54,8 @@ def monitor(book):
     return book["mode"]
 
 
-def portfolio_veto(book, orders, groups):
-    nav = balances(book)["nav"]
+def portfolio_veto(book, orders, groups, fee_buffer=0):
+    nav = balances(book)["nav"]-fee_buffer
     if nav <= 0:
         return "insolvent"
     if len(orders)>6:
@@ -93,7 +95,7 @@ def portfolio_veto(book, orders, groups):
     return None
 
 
-def veto(book,s,qty,now,groups):
+def veto(book,s,qty,now,groups,fee_buffer=0):
     if monitor(book) != "NORMAL":
         return book["mode"]
     if not s.at <= now < s.expires:
@@ -110,20 +112,20 @@ def veto(book,s,qty,now,groups):
         return "occupied"
     b = balances(book)
     q = quote(s,qty)
-    if q["risk"]*10000 > b["nav"]*(50 if s.side==1 else 25):
+    if q["risk"]*10000 > (b["nav"]-fee_buffer)*(50 if s.side==1 else 25):
         return "entry_risk"
     if (b["free"]-q["hold"])*5 < b["nav"]:
         return "cash_floor"
-    return portfolio_veto(book,orders+[q],groups)
+    return portfolio_veto(book,orders+[q],groups,fee_buffer)
 
 
-def fit(book,s,upper,now,groups):
+def fit(book,s,upper,now,groups,fee_buffer=0):
     # Todas las restricciones de tamaño son monótonas en lotes enteros.
     low,high = 0,upper//s.lot
     cause = "zero_size"
     while low<high:
         mid = (low+high+1)//2
-        reason = veto(book,s,mid*s.lot,now,groups)
+        reason = veto(book,s,mid*s.lot,now,groups,fee_buffer)
         if reason:
             cause,high = reason,mid-1
         else:

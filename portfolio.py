@@ -23,7 +23,7 @@ class Signal:
     lot: int = 1
     borrow: int = 0
     borrow_until: int = 0
-    loan_cost: int = 0
+    loan_cost: int | None = None
     scores: tuple = (50,50,50,50,50)
 
     @property
@@ -33,9 +33,12 @@ class Signal:
     def __post_init__(self):
         if self.strategy not in VARIANTS or not self.intent or not self.sector:
             raise ValueError("Intención incompleta")
-        if not self.symbol or self.symbol != self.symbol.strip().upper() or self.symbol in REFERENCES:
+        if (not self.symbol or not self.sector.strip() or self.symbol != self.symbol.strip().upper()
+                or self.symbol in REFERENCES):
             raise ValueError("Símbolo inválido")
         for k,v in asdict(self).items():
+            if k=="loan_cost" and v is None and self.side==1:
+                continue
             if k not in ("intent","symbol","sector","strategy","scores") and (type(v) is not int or v < 0):
                 raise ValueError(k)
         if (self.lot == 0 or min(self.price,self.stop) <= 0 or self.expires <= self.at

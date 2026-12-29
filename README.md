@@ -70,3 +70,7 @@ Consultar el [laboratorio diario](LABORATORIO.md) para ejecutar y auditar los en
 ## Fase 3
 
 Consultar [Estrategias intradía](ESTRATEGIAS.md) para comparar las seis variantes con y sin clasificación de mercado.
+
+## Fase 4
+
+Consultar [Capital y riesgo](CAPITAL.md) para reproducir los escenarios conjuntos de los agentes 09 y 10.
