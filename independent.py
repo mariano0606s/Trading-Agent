@@ -6,7 +6,7 @@ from dataclasses import asdict
 import numpy as np
 
 from market import utc
-from protocol import partitions, fingerprint, protect_sessions
+from protocol import partitions, fingerprint, protect_sessions, contract
 from quant import features
 from research import simulate
 
@@ -64,19 +64,15 @@ def verify(db_path, trial, manifest, pairs, submitted, p):
                             (trial,)).fetchone()
         if (not record or record[2] != "FROZEN" or record[0] != key or
                 fingerprint(json.loads(record[1])) != key or manifest["protocol"] != asdict(p)
-                or manifest["windows"] != partitions(len(pairs))):
+                or fingerprint(manifest["windows"])!=fingerprint(partitions(len(pairs)))):
             raise ValueError("Protocolo no congelado o modificado")
         dates=[str(x["session"]) for x,_ in pairs]
         if (dates!=manifest.get("sessions",dates) or len(set(dates))!=len(dates)
                 or any(x["asset_id"]!=p.asset or y["asset_id"]!=p.benchmark
                        or x["session"]!=y["session"] for x,y in pairs)):
             raise ValueError("Identidad o sesiones modificadas")
-        if "sessions" in manifest:
-            digest=fingerprint([[str(r["session"]),r["asset_id"],r["open"],r["close"],
-                                 r["adjusted_close"],r["volume"]]
-                                for r,_ in pairs[manifest["windows"]["final"][0]:]])
-            if digest!=manifest["dataset"]:
-                raise ValueError("Datos finales modificados")
+        if any(fingerprint(manifest.get(k))!=fingerprint(v) for k,v in contract(pairs,p).items()):
+            raise ValueError("Datos modificados")
         protect_sessions(db,p.asset,dates,key,manifest["windows"]["final"])
         f = audit(pairs,submitted if submitted is not None else features(pairs))
         windows = manifest["windows"]

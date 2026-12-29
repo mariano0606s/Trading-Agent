@@ -1,7 +1,9 @@
 """13. Ensayo de control de una acción por operación, sin acceso al tramo final."""
 import json
 import sqlite3
-from protocol import fingerprint
+from dataclasses import asdict
+from protocol import fingerprint,partitions,protect_sessions,panel_digest
+from quant import features
 
 
 def simulate(pairs, signals, bounds, p, *, multiplier=1, delay=0, threshold=None,
@@ -42,19 +44,35 @@ def simulate(pairs, signals, bounds, p, *, multiplier=1, delay=0, threshold=None
 
 
 def research(db_path, manifest, development, signals, protocol):
-    windows = manifest["windows"]
-    if len(development) != windows["final"][0] or len(signals) != len(development):
-        raise ValueError("Acceso al conjunto reservado")
     key = fingerprint(manifest)
     with sqlite3.connect(db_path) as db:
         db.execute("""CREATE TABLE IF NOT EXISTS trials(
             id INTEGER PRIMARY KEY, protocol_id TEXT, manifest TEXT, state TEXT, result TEXT)""")
-        from protocol import protect_sessions
         db.execute("BEGIN IMMEDIATE")
-        protect_sessions(db,protocol.asset,[str(x["session"]) for x,_ in development],key)
         trial = db.execute("INSERT INTO trials(protocol_id,manifest,state) VALUES(?,?,?)",
                            (key,json.dumps(manifest,sort_keys=True),"STARTED")).lastrowid
-        db.commit()
+        try:
+            dates=manifest["sessions"]
+            windows=partitions(len(dates))
+            start=windows["final"][0]
+            if (manifest["protocol"]!=asdict(protocol) or fingerprint(manifest["windows"])!=fingerprint(windows)
+                    or len(development)!=start or dates!=sorted(set(dates))
+                    or any(x["asset_id"]!=protocol.asset or y["asset_id"]!=protocol.benchmark
+                           or x["session"]!=y["session"] or str(x["session"])!=dates[i]
+                           for i,(x,y) in enumerate(development))
+                    or manifest["development"]!=panel_digest(development)):
+                raise ValueError("Datos o protocolo incompatibles con el conjunto reservado")
+            for asset in (protocol.asset,protocol.benchmark):
+                protect_sessions(db,asset,dates[:start],key)
+            canonical=features(development)
+            if signals is not None and signals!=canonical:
+                raise ValueError("Indicadores modificados")
+            signals=canonical
+        except (KeyError,ValueError,TypeError,IndexError) as exc:
+            db.execute("UPDATE trials SET state='REJECTED',result=? WHERE id=?",
+                       (json.dumps(dict(reason=str(exc))),trial))
+            db.commit()
+            raise ValueError(f"Acceso al conjunto reservado rechazado: {exc}") from exc
         try:
             runs = [simulate(development,signals,(start,end),protocol)
                     for _,start,end in windows["folds"]]

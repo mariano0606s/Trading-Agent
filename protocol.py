@@ -61,10 +61,26 @@ def protect_sessions(db,asset,dates,key,final=None):
         a,b=m["windows"]["final"]
         db.executemany("INSERT INTO holdout VALUES(?,?,?)",
                        [(m["protocol"]["asset"],d,owner) for d in m["sessions"][a:b]])
-    locked={d for d, in db.execute("SELECT session FROM holdout WHERE asset=? AND owner<>?",(asset,key))}
+    # Ningún propietario puede entrenar sobre un tramo final, ni siquiera el original.
+    locked={d for d,owner in db.execute("SELECT session,owner FROM holdout WHERE asset=?",(asset,))
+            if final is None or owner!=key}
     if locked.intersection(dates):
         raise ValueError("Tramo final ya abierto bajo otro protocolo")
     if final is not None:
         a,b=final
         db.executemany("INSERT OR IGNORE INTO holdout VALUES(?,?,?)",
                        [(asset,d,key) for d in dates[a:b]])
+
+
+def panel_digest(pairs):
+    from datetime import date
+    def encode(row):
+        return {k:v.isoformat() if isinstance(v,date) else v for k,v in row.items()}
+    return fingerprint([[encode(x),encode(y)] for x,y in pairs])
+
+
+def contract(pairs,p):
+    windows=partitions(len(pairs))
+    start=windows["final"][0]
+    return dict(protocol=asdict(p),windows=windows,sessions=[str(x["session"]) for x,_ in pairs],
+                development=panel_digest(pairs[:start]),dataset=panel_digest(pairs[start:]))

@@ -1,9 +1,9 @@
-from dataclasses import asdict, replace
+from dataclasses import replace
 import pytest
 from independent import audit, verify, metrics
 from quant import align, features
 from research import research, simulate
-from protocol import partitions
+from protocol import contract
 from test_quant import P, dataset
 
 
@@ -23,7 +23,7 @@ def test_holdout(tmp_path):
     pairs = align(dataset(),P)
     f = features(pairs)
     for p in (P, replace(P,threshold=.005)):
-        m = dict(dataset="sample",protocol=asdict(p),windows=partitions(110),synthetic=True)
+        m = dict(contract(pairs,p),synthetic=True)
         t = research(db,m,pairs[:88],f[:88],p)
         if p == P:
             report = verify(db,t,m,pairs,f,p)

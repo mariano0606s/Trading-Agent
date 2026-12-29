@@ -63,3 +63,40 @@ def test_overlapping_writers(tmp_path):
         return True
     with ThreadPoolExecutor(2) as pool:
         assert sorted(pool.map(claim,[0,1]))==[False,True]
+
+
+@pytest.mark.parametrize("change",["shift","protocol","content","benchmark","signal","cut","owner"])
+def test_a05_gate(tmp_path,change,monkeypatch):
+    import sqlite3
+    import research
+    from lab import load
+    raw=tmp_path/"bars.csv"
+    t=generate(raw)
+    p=Protocol("SIM","SPY_SIM")
+    m=json.loads(run(raw,tmp_path,"control",t,p,True).read_bytes())["manifest"]
+    pairs=load(raw,tmp_path,"control",t,p)[1]
+    dev=pairs[:160]
+    if change=="shift":
+        dev=pairs[40:]
+    if change=="owner":
+        # Una reserva de la misma clave tampoco da permiso para entrenar.
+        from protocol import fingerprint
+        with sqlite3.connect(tmp_path/"lab.sqlite") as conn:
+            conn.execute("INSERT INTO holdout VALUES(?,?,?)",(p.asset,m["sessions"][0],fingerprint(m)))
+    if change=="protocol":
+        p=replace(p,threshold=.001)
+    if change=="content":
+        dev[10][0]["open"]+=1
+    if change=="benchmark":
+        dev[15][1]["asset_id"]="different"
+    if change=="cut":
+        m["windows"]["folds"][0][1]+=1
+    signals=features(dev)
+    if change=="signal":
+        signals[-1]["rs"]=42
+    db=tmp_path/"lab.sqlite"
+    monkeypatch.setattr(research,"simulate",lambda *a:pytest.fail("Se abrió el ensayo"))
+    with pytest.raises(ValueError):
+        research.research(db,m,dev,signals,p)
+    with sqlite3.connect(db) as conn:
+        assert conn.execute("SELECT state FROM trials ORDER BY id DESC LIMIT 1").fetchone()==("REJECTED",)

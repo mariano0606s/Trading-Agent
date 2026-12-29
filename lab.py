@@ -1,6 +1,5 @@
 """Ejecución y reproducción del laboratorio desde un original CSV o Parquet."""
 import argparse
-from dataclasses import asdict
 from datetime import timedelta
 from hashlib import sha256
 import json
@@ -12,7 +11,7 @@ import polars as pl
 from collector import archive, collect
 from independent import verify
 from market import calendar, close, utc
-from protocol import Protocol, fingerprint, partitions
+from protocol import Protocol, fingerprint, contract
 from quant import align, features
 from research import research
 from validator import validate
@@ -53,25 +52,17 @@ def code_version():
 
 def run(path,root,source,cutoff,p,synthetic=False):
     digest,pairs = load(path,root,source,cutoff,p)
-    windows = partitions(len(pairs))
-    start = windows["final"][0]
-    dates = [str(x["session"]) for x,_ in pairs]
-    # Identidad independiente del formato y del nombre del fichero.
-    dataset = fingerprint([[str(r["session"]),r["asset_id"],r["open"],r["close"],
-                            r["adjusted_close"],r["volume"]] for r,_ in pairs[start:]])
     manifest = dict(original=digest,source=source,cutoff=cutoff.isoformat(),synthetic=synthetic,
-        dataset=dataset,protocol=asdict(p),windows=windows,code=code_version(),
-        sessions=dates,calendar="XNYS",decision_minutes_after_close=10)
+                    code=code_version(),calendar="XNYS",decision_minutes_after_close=10,
+                    **contract(pairs,p))
+    start=manifest["windows"]["final"][0]
     db = root/"lab.sqlite"
     dev = pairs[:start]
-    signals = features(dev)
-    trial = research(db,manifest,dev,signals,p)
+    trial = research(db,manifest,dev,None,p)
     original = root/"original"/(digest+path.suffix.lower())
     checked,replay = load(original,root,source,cutoff,p)
     if checked != digest or replay != pairs:
         raise ValueError("El original no coincide")
-    if features(replay[:start]) != signals:
-        raise ValueError("LOOK_AHEAD: el tramo final altera el entrenamiento")
     report = verify(db,trial,manifest,replay,None,p)
     submitted = features(replay)
     report["manifest"] = manifest
