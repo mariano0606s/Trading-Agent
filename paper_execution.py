@@ -1,5 +1,6 @@
 """11. Emisor de órdenes exclusivo del entorno PAPER interno."""
 from dataclasses import asdict
+from continuity import journal_path
 from capital_risk import monitor,veto
 from ledger import amount
 from paper_broker import PaperBroker,ACCOUNT
@@ -19,6 +20,7 @@ class Executor:
         if type(broker) is not PaperBroker or broker.account!=ACCOUNT:
             raise ValueError("Solo mercado simulado")
         self.cap = capital
+        capital.journal = journal_path(broker)
         self.broker = broker
         self.approved = frozenset(approved)
         self.policy = fingerprint([ACCOUNT,POLICY,sorted(self.approved),capital.groups])
@@ -48,7 +50,7 @@ class Executor:
                          for t in p["tickets"].values()):
             raise ValueError("Falta conciliar el envío anterior")
         if (self.broker.account!=ACCOUNT or p["policy"]!=self.policy or
-                not self.broker.connected or p["recovery"] or p["halt"] or monitor(b)=="HALTED"):
+                not self.broker.connected or p["recovery"] or p.get("review") or p["halt"] or monitor(b)=="HALTED"):
             raise ValueError("Envíos bloqueados")
         if entry and (p["pause"] or b["mode"]!="NORMAL"):
             raise ValueError("Entradas pausadas")

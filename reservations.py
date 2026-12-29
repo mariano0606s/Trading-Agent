@@ -3,6 +3,7 @@ from contextlib import closing,contextmanager
 from dataclasses import asdict
 import json
 import sqlite3
+from continuity import attach,commit_record
 
 from capital_risk import fit, monitor, veto
 from ledger import (amount, balances, confirm_exit, enter, flow, new_book,
@@ -14,6 +15,7 @@ from protocol import fingerprint
 class Capital:
     def __init__(self,path,initial,profile,groups):
         self.path = path
+        self.journal = None
         self.groups = dict(groups)
         setup = dict(initial=initial,profile=profile,groups=self.groups)
         with closing(sqlite3.connect(path)) as db, db:
@@ -29,13 +31,15 @@ class Capital:
     @contextmanager
     def transaction(self,ts):
         with closing(sqlite3.connect(self.path,timeout=10)) as db, db:
-            db.execute("BEGIN IMMEDIATE")
+            cursor = attach(db,self.journal)
             state = json.loads(db.execute("SELECT state FROM account").fetchone()[0])
             if type(ts) is not int or ts<state.get("clock",0):
                 raise ValueError("Reloj de simulación inválido")
             state["clock"]=ts
             yield db,state
-            db.execute("UPDATE account SET state=?",(json.dumps(state),))
+            payload=json.dumps(state)
+            db.execute("UPDATE account SET state=?",(payload,))
+            commit_record(db,cursor,payload)
 
     def snapshot(self):
         with closing(sqlite3.connect(self.path)) as db:

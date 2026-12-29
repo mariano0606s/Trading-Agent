@@ -4,6 +4,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import sqlite3
+from continuity import replay
 
 from ledger import amount, balances
 from paper_execution import Executor,alert
@@ -59,7 +60,7 @@ class Supervisor:
             if b["mode"] in ("PAUSED","REDUCE_ONLY") and not p["pause"]:
                 p["pause"]=True
                 p["alerts"].append(dict(ts=now,reason=b["mode"]))
-            status = ("HALTED" if p["halt"] else "RECOVERY" if not ok or p["recovery"]
+            status = ("HALTED" if p["halt"] else "RECOVERY" if not ok or p["recovery"] or p.get("review")
                       else "REDUCE_ONLY" if b["mode"]=="REDUCE_ONLY"
                       else "PAUSED_ENTRIES" if p["pause"] else "PAPER")
             e.cap.log(db,b,"health",dict(status=status))
@@ -73,7 +74,7 @@ class Supervisor:
             p = b["paper"]
             if b["mode"]!="NORMAL" or p["recovery"] or p.get("invalid_data") or balances(b)["settled"]<0:
                 raise ValueError("Veto de riesgo")
-            p.update(pause=False,halt=False)
+            p.update(pause=False,halt=False,review=False)
             cap.log(db,b,"operator_resume",dict(reason=reason))
 
     def backup(self,folder):
@@ -102,6 +103,7 @@ def restore(folder,target,broker,now):
         Path(target).touch(exist_ok=False)
         with closing(sqlite3.connect(target)) as dst:
             src.backup(dst)
+    replay(target,broker)
     cap = Capital(target,config["initial"],config["profile"],config["groups"])
     e = Executor(cap,broker,config["approved"],now)
     if e.policy!=config["policy"]:

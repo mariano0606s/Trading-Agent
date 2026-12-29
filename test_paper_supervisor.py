@@ -39,6 +39,8 @@ def test_t30(tmp_path):
     e.broker.event("fill",**FILL)
     e.broker.event("fee",execution="f1",cents=50)
     s = restore(backup,tmp_path/"recovered.db",e.broker,1002)
+    assert s.check(1003)=="RECOVERY"
+    s.resume(1003,"verificación tras restauración")
     assert s.check(1003)=="PAPER"
     assert s.executor.cap.snapshot()["settled"]==980150
     assert s.executor.snapshot()["tickets"]["a"]["filled"]==2

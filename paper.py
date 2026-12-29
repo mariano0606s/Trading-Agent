@@ -104,7 +104,7 @@ def run(root,profile):
         directory = Path(tmp)
         report = encode(scenario(directory,profile))
         output = root/sha256(report).hexdigest()
-        for name in ("market.sqlite","ledger.sqlite","restored.sqlite","backup/ledger.sqlite","backup/config.json"):
+        for name in ("market.sqlite","market.sqlite.continuity.sqlite","ledger.sqlite","restored.sqlite","backup/ledger.sqlite","backup/config.json"):
             target = output/name
             if not target.exists():
                 archive(target,(directory/name).read_bytes())
