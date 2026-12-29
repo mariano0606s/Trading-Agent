@@ -1,12 +1,13 @@
 """11. Emisor de órdenes exclusivo del entorno PAPER interno."""
 from dataclasses import asdict
+import paper_decision as decision
 from continuity import journal_path
 from capital_risk import monitor,veto
 from ledger import amount
 from paper_broker import PaperBroker,ACCOUNT
 from protocol import fingerprint
 
-POLICY = "PAPER-1"
+POLICY = "PAPER-2"
 TERMINAL = {"FILLED","REJECTED","CANCELLED"}
 
 
@@ -55,21 +56,61 @@ class Executor:
         if entry and (p["pause"] or b["mode"]!="NORMAL"):
             raise ValueError("Entradas pausadas")
 
+    def seal_cycle(self,signals,rows,documents,now):
+        with self.cap.transaction(now) as (db,b):
+            cycle=decision.seal(b,list(signals),list(rows),list(documents),self.policy)
+            b["paper"].update(cycle=cycle,updates=[])
+            self.cap.log(db,b,"cycle",cycle)
+            return cycle["id"]
+
+    def update_context(self,documents,now):
+        with self.cap.transaction(now) as (db,b):
+            p=b["paper"]
+            if "cycle" not in p:
+                raise ValueError("Sin ciclo")
+            updates=p["updates"]+list(documents)
+            try:
+                decision.Intelligence(p["cycle"]["documents"]+updates)
+            except (ValueError,TypeError,KeyError):
+                del p["cycle"]
+                alert(p,now,"invalid_context")
+                self.cap.log(db,b,"reject",dict(reason="invalid_context"))
+                return False
+            p["updates"]=updates
+            self.cap.log(db,b,"context",dict(cycle=p["cycle"]["id"],updates=updates))
+            return True
+
     def prepare(self,signal,qty,now):
         if signal.strategy not in self.approved:
             raise ValueError("Estrategia no aprobada")
-        with self.cap.transaction(now) as (_,b):
+        with self.cap.transaction(now) as (db,b):
             self.guard(b,True)
-        return self.cap.reserve(signal,now,exact=qty)
+            reason=decision.check(b,signal,self.policy)
+            if reason:
+                self.cap.log(db,b,"reject",dict(signal=asdict(signal),reason=reason))
+                return dict(qty=0,reason=reason)
+            return self.cap._reserve(db,b,signal,now,qty)
 
     def submit(self,signal,qty,now,quote_at,timeout=False):
+        result=self._stage_entry(signal,qty,now,quote_at)
+        if isinstance(result,str):
+            raise ValueError(result)
+        return self._dispatch(result,now,timeout,signal)
+
+    def _stage_entry(self,signal,qty,now,quote_at):
         with self.cap.transaction(now) as (db,b):
             self.guard(b,True)
             p = b["paper"]
             key = signal.intent
             if key in p["tickets"] or signal.strategy not in self.approved:
                 raise ValueError("Duplicada o no aprobada")
-            order = b["orders"][key]
+            order = b["orders"].get(key)
+            if not order or "decision" not in order:
+                raise ValueError("Sin reserva del ciclo")
+            reason=decision.check(b,signal,self.policy,order["decision"])
+            if reason:
+                self.cap.log(db,b,"reject",dict(intent=key,reason=reason))
+                return reason
             digest = fingerprint([asdict(signal),qty,b["profile"],order["expires"]])
             if digest!=order["approval"]:
                 raise ValueError("Requiere aprobación nueva")
@@ -82,9 +123,9 @@ class Executor:
                 raise ValueError(reason)
             ticket = dict(intent=key,account=ACCOUNT,exit=False,policy=self.policy,
                           symbol=signal.symbol,side=signal.side,price=signal.price,qty=qty,
-                          approval=digest,quote_at=quote_at)
+                          approval=digest,quote_at=quote_at,decision=order["decision"])
             self.stage(db,b,ticket,order)
-        return self._dispatch(ticket,now,timeout)
+            return ticket
 
     def protect(self,key,symbol,qty,now,timeout=False):
         amount(qty)
@@ -109,7 +150,7 @@ class Executor:
                                                         state="SUBMITTING",filled=0)
         self.cap.log(db,b,"SUBMITTING",ticket)
 
-    def _dispatch(self,ticket,now,timeout):
+    def _dispatch(self,ticket,now,timeout,signal=None):
         key = ticket["intent"]
         # SUBMITTING ya está confirmado. Serializar la última comprobación
         # con los interruptores del supervisor, sin reintentar ante incertidumbre.
@@ -122,6 +163,10 @@ class Executor:
                 self.guard(b,False)
                 if not ticket["exit"] and (p["pause"] or b["mode"]!="NORMAL"):
                     raise ValueError("Entradas pausadas")
+                if not ticket["exit"]:
+                    reason=decision.check(b,signal,self.policy,ticket["decision"])
+                    if reason:
+                        raise ValueError(reason)
                 self.broker.submit(ticket,timeout,expected=p["revision"])
                 state = "ACKNOWLEDGED"
             except (TimeoutError,ConnectionError):

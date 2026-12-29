@@ -44,6 +44,8 @@ def attach(db,path,restore=False):
     if identity!=uid or head!=last or seq>head or (seq!=head and not restore):
         raise ValueError("Libro obsoleto o discontinuidad del diario")
     if restore:
+        if db.execute("SELECT count(*) FROM durable.records").fetchone()[0]!=head:
+            raise ValueError("Secuencia incompleta")
         for n,state,events,used in db.execute(
                 "SELECT * FROM durable.records WHERE seq>? ORDER BY seq",(seq,)):
             if n!=seq+1:

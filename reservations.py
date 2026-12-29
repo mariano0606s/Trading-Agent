@@ -55,29 +55,36 @@ class Capital:
         if type(cycle_fees) is not int or cycle_fees < 0:
             raise ValueError("Provisión de costos inválida")
         with self.transaction(now) as (db,b):
-            def reject(reason):
-                self.log(db,b,"reject",dict(signal=asdict(s),reason=reason))
-                return dict(reason=reason,qty=0)
-            if not db.execute("INSERT OR IGNORE INTO used VALUES(?)",(s.intent,)).rowcount:
-                return reject("duplicate")
-            risk_qty,upper = proposed_size(b,s)
-            if exact is None:
-                qty,limit = fit(b,s,upper,now,self.groups,cycle_fees)
-                if not qty:
-                    return reject(veto(b,s,s.lot,now,self.groups,cycle_fees) or limit)
-            else:
-                qty,limit = exact,None
-            reason = veto(b,s,qty,now,self.groups,cycle_fees)
-            if reason:
-                return reject(reason)
-            q = quote(s,qty)
-            expiry = min(now+30,s.expires,s.borrow_until if s.side<0 else s.expires)
-            digest = fingerprint([asdict(s),qty,b["profile"],expiry])
-            approval = dict(q,expires=expiry,approval=digest,by_risk=risk_qty,limit=limit,
-                            cycle_fee_buffer=cycle_fees)
-            b["orders"][s.intent]=approval
-            self.log(db,b,"reserve",dict(signal=asdict(s),approval=approval))
-            return approval
+            if "paper" in b:
+                raise ValueError("Se requiere el ejecutor PAPER")
+            return self._reserve(db,b,s,now,exact,cycle_fees)
+
+    def _reserve(self,db,b,s,now,exact,cycle_fees=0):
+        def reject(reason):
+            self.log(db,b,"reject",dict(signal=asdict(s),reason=reason))
+            return dict(reason=reason,qty=0)
+        if not db.execute("INSERT OR IGNORE INTO used VALUES(?)",(s.intent,)).rowcount:
+            return reject("duplicate")
+        risk_qty,upper = proposed_size(b,s)
+        if exact is None:
+            qty,limit = fit(b,s,upper,now,self.groups,cycle_fees)
+            if not qty:
+                return reject(veto(b,s,s.lot,now,self.groups,cycle_fees) or limit)
+        else:
+            qty,limit = exact,None
+        reason = veto(b,s,qty,now,self.groups,cycle_fees)
+        if reason:
+            return reject(reason)
+        q = quote(s,qty)
+        expiry = min(now+30,s.expires,s.borrow_until if s.side<0 else s.expires)
+        digest = fingerprint([asdict(s),qty,b["profile"],expiry])
+        approval = dict(q,expires=expiry,approval=digest,by_risk=risk_qty,limit=limit,
+                        cycle_fee_buffer=cycle_fees)
+        if "paper" in b:
+            approval["decision"]=b["paper"]["cycle"]["id"]
+        b["orders"][s.intent]=approval
+        self.log(db,b,"reserve",dict(signal=asdict(s),approval=approval))
+        return approval
 
     def cycle(self,signals,now,reductions=()):
         if len({s.intent for s in signals})!=len(signals):
@@ -108,6 +115,8 @@ class Capital:
 
     def fill(self,s,qty,now):
         with self.transaction(now) as (db,b):
+            if "paper" in b:
+                raise ValueError("PAPER requiere conciliacion")
             order = b["orders"].get(s.intent)
             if order is None:
                 raise ValueError("Sin reserva")
@@ -124,6 +133,8 @@ class Capital:
 
     def move(self,action,now,*args):
         with self.transaction(now) as (db,b):
+            if "paper" in b:
+                raise ValueError("PAPER requiere supervisor y conciliador")
             if action=="mark":
                 symbol,price = args
                 amount(price)

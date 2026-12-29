@@ -7,6 +7,7 @@ from pathlib import Path
 import sqlite3
 from tempfile import TemporaryDirectory
 
+from paper_sample import inputs
 from capital import example
 from capital_risk import clusters
 from collector import archive
@@ -36,6 +37,7 @@ def scenario(folder,profile):
                           recovery=p["recovery"],paused=p["pause"],halted=p["halt"],
                           orders={k:v["state"] for k,v in p["tickets"].items()}))
 
+    e.seal_cycle([s],*inputs([s]),now)
     reservation = e.prepare(s,5,now)
     if reservation["qty"]!=5:
         raise RuntimeError("Reserva rechazada")
@@ -88,7 +90,7 @@ def scenario(folder,profile):
     with closing(sqlite3.connect(e.cap.path)) as db:
         events = [dict(seq=i,ts=t,action=a,detail=json.loads(d),snapshot=json.loads(b))
                   for i,t,a,d,b in db.execute("SELECT * FROM events ORDER BY seq")]
-    modules = ("paper","paper_broker","paper_execution","reconcile","paper_supervisor",
+    modules = ("paper","paper_decision","paper_sample","continuity","paper_broker","paper_execution","reconcile","paper_supervisor",
                "reservations","ledger","capital_risk","portfolio","capital")
     version = {k:sha256(Path(__file__).with_name(k+".py").read_text(encoding="utf8").encode()).hexdigest()
                for k in modules}

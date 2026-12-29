@@ -3,6 +3,7 @@ from collections import defaultdict
 from decimal import Decimal
 import numpy as np
 
+from intraday import REFERENCES
 from market import window
 
 
@@ -43,6 +44,8 @@ def scan(valid, rejected, day, cfg):
             if adv < cfg["min_dollar_volume"]:
                 reasons.add("liquidity")
         if now:
+            if now["symbol"] in REFERENCES:
+                reasons.add("reference")
             if now["status"] != "active":
                 reasons.add(now["status"])
             if now["close"] < cfg["min_price"]:

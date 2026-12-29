@@ -20,10 +20,13 @@ def test_vintages():
 
 def test_calendar():
     schedule=DOC|dict(source="FED",kind="calendar",symbol="*",event_at=END)
+    with pytest.raises(ValueError,match="Ventana"):
+        Feed([COVER,schedule])
+    schedule["expires"]="2024-03-11T17:00Z"
     f=Feed([COVER,schedule])
     assert not f.calendar("AAA",LATER)
     assert f.calendar("AAA","2024-03-11T15:30Z")==["doc@1"]
-    assert f.calendar("AAA",END)==["missing_calendar"]
+    assert f.calendar("AAA",END)==["missing_calendar","doc@1"]
 
 
 @pytest.mark.parametrize("patch",[{"source":"OTHER"},{"available":None},{"event_at":END},

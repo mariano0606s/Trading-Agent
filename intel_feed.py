@@ -51,6 +51,8 @@ def validate_doc(d):
     event,pub,received,available,expires = [utc(d[k]) for k in TIMES]
     if not pub<=received<=available<expires:
         raise ValueError("Cronología inválida")
+    if d["kind"]=="calendar" and expires<=event+WINDOW:
+        raise ValueError("Ventana de calendario incompleta")
     if d["kind"]!="calendar" and event>pub:
         raise ValueError("Hecho futuro")
     if d["kind"] in ("calendar","coverage") and d["numbers"]:

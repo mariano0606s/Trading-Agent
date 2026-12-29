@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import sqlite3
 from continuity import replay
+from paper_decision import stale
 
 from ledger import amount, balances
 from paper_execution import Executor,alert
@@ -52,6 +53,13 @@ class Supervisor:
         ok = reconcile(e,now)
         with e.cap.transaction(now) as (db,b):
             p = b["paper"]
+            if stale(b) and not p.get("invalid_data"):
+                p.update(pause=True,invalid_data=True)
+                p["alerts"].append(dict(ts=now,reason="stale_marks"))
+            for key,order in list(b["orders"].items()):
+                if key not in p["tickets"] and order["expires"]<=now:
+                    del b["orders"][key]
+                    e.cap.log(db,b,"expired",dict(intent=key))
             bal = balances(b)
             if b["mode"]=="HALTED" or bal["settled"]<0:
                 if not p["halt"]:
@@ -72,7 +80,7 @@ class Supervisor:
         cap = self.executor.cap
         with cap.transaction(now) as (db,b):
             p = b["paper"]
-            if b["mode"]!="NORMAL" or p["recovery"] or p.get("invalid_data") or balances(b)["settled"]<0:
+            if b["mode"]!="NORMAL" or p["recovery"] or stale(b) or p.get("invalid_data") or balances(b)["settled"]<0:
                 raise ValueError("Veto de riesgo")
             p.update(pause=False,halt=False,review=False)
             cap.log(db,b,"operator_resume",dict(reason=reason))

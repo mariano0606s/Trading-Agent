@@ -83,6 +83,8 @@ def project(b,statement):
                 b["orders"][key]=dict(order,qty=left,fees=remaining_fee,
                                       hold=left*order["price"]+remaining_fee)
     positions = {k:v["side"]*v["qty"] for k,v in b["positions"].items()}
+    p["first_seen"]={pos["intent"]:p.get("first_seen",{}).get(pos["intent"],b["clock"])
+                     for pos in b["positions"].values()}
     for symbol,mark in list(p["marks"].items()):
         pos = b["positions"].get(symbol)
         if pos and pos["intent"]==mark["intent"]:
