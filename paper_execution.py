@@ -36,7 +36,7 @@ class Executor:
                     raise ValueError("Saldo inicial incompatible")
                 b["paper"]=dict(policy=self.policy,initial=b["settled"],tickets={},alerts=[],
                                 pause=False,halt=False,recovery=bool(statement["revision"]),
-                                revision=0,executions={},charges={},settled=[])
+                                revision=0,executions={},charges={},settled=[],marks={})
             capital.log(db,b,"startup",dict(account=ACCOUNT))
 
     def snapshot(self):
@@ -44,6 +44,9 @@ class Executor:
 
     def guard(self,b,entry):
         p = b["paper"]
+        if entry and any(t["state"] in ("SUBMITTING","UNKNOWN")
+                         for t in p["tickets"].values()):
+            raise ValueError("Falta conciliar el envío anterior")
         if (self.broker.account!=ACCOUNT or p["policy"]!=self.policy or
                 not self.broker.connected or p["recovery"] or p["halt"] or monitor(b)=="HALTED"):
             raise ValueError("Envíos bloqueados")
@@ -114,7 +117,9 @@ class Executor:
             if local["state"]!="SUBMITTING" or local["ticket"]!=ticket:
                 raise ValueError("Envío no autorizado")
             try:
-                self.guard(b,not ticket["exit"])
+                self.guard(b,False)
+                if not ticket["exit"] and (p["pause"] or b["mode"]!="NORMAL"):
+                    raise ValueError("Entradas pausadas")
                 self.broker.submit(ticket,timeout,expected=p["revision"])
                 state = "ACKNOWLEDGED"
             except (TimeoutError,ConnectionError):
@@ -134,8 +139,15 @@ class Executor:
     def cancel(self,key,now):
         with self.cap.transaction(now) as (db,b):
             t = b["paper"]["tickets"][key]
+            if t["ticket"]["exit"] and (b["paper"]["halt"] or b["mode"]=="HALTED"):
+                raise ValueError("Conservar protección durante bloqueo")
             if t["state"] not in ("ACKNOWLEDGED","PARTIALLY_FILLED"):
                 raise ValueError("Cancelación requiere conciliación")
             t["state"]="CANCEL_PENDING"
             self.cap.log(db,b,"CANCEL_PENDING",dict(intent=key))
-        self.broker.event("cancel",intent=key)
+        try:
+            self.broker.event("cancel",intent=key)
+        except (ConnectionError,ValueError) as exc:
+            with self.cap.transaction(now) as (db,b):
+                alert(b["paper"],now,"cancel_unknown:"+key)
+                self.cap.log(db,b,"cancel_unknown",dict(intent=key,reason=str(exc)))

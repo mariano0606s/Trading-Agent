@@ -83,6 +83,12 @@ def project(b,statement):
                 b["orders"][key]=dict(order,qty=left,fees=remaining_fee,
                                       hold=left*order["price"]+remaining_fee)
     positions = {k:v["side"]*v["qty"] for k,v in b["positions"].items()}
+    for symbol,mark in list(p["marks"].items()):
+        pos = b["positions"].get(symbol)
+        if pos and pos["intent"]==mark["intent"]:
+            pos["mark"]=mark["price"]
+        else:
+            del p["marks"][symbol]
     if any(q>abs(positions.get(k,0)) for k,q in protected.items()):
         raise ValueError("excess_protection")
     if positions!={k:v for k,v in statement["positions"].items() if v}:

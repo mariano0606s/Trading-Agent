@@ -63,3 +63,30 @@ def test_db_failure_after_acceptance(tmp_path,monkeypatch):
     assert reconcile(e,1003)
     assert e.snapshot()["tickets"]["a"]["state"]=="ACKNOWLEDGED"
     assert e.broker.statement()["revision"]==1
+
+
+def test_stale_data_and_unrealized_loss(tmp_path):
+    e = start(tmp_path)
+    e.broker.event("fill",**(FILL|{"qty":5}))
+    s = Supervisor(e)
+    assert s.check(1002)=="PAPER"
+    assert s.marks(1010,1002,{"AAA":9900})=="PAUSED_ENTRIES"
+    with pytest.raises(ValueError):
+        s.resume(1010,"sin fuente válida")
+    s.marks(1011,1011,{"AAA":9900})
+    s.resume(1012,"fuente verificada")
+    assert s.marks(1013,1013,{"AAA":7000})=="PAUSED_ENTRIES"
+    assert e.cap.snapshot()["positions"]["AAA"]["mark"]==7000
+    with pytest.raises(ValueError):
+        s.resume(1014,"no se puede ignorar riesgo")
+
+
+def test_disconnected_cancel(tmp_path):
+    e = start(tmp_path)
+    e.broker.connected=False
+    e.cancel("a",1002)
+    assert e.snapshot()["recovery"]
+    assert e.cap.snapshot()["orders"]["a"]["qty"]==5
+    e.broker.connected=True
+    assert reconcile(e,1003)
+    assert e.snapshot()["tickets"]["a"]["state"]=="ACKNOWLEDGED"

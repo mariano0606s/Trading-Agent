@@ -5,9 +5,8 @@ import json
 from pathlib import Path
 import sqlite3
 
-from ledger import balances
+from ledger import amount, balances
 from paper_execution import Executor,alert
-from protocol import fingerprint
 from reconcile import reconcile
 from reservations import Capital
 
@@ -25,6 +24,27 @@ class Supervisor:
             p[level]=True
             p["alerts"].append(dict(ts=now,reason=reason,level=level))
             cap.log(db,b,"operator_"+level,dict(reason=reason))
+
+    def marks(self,now,asof,prices):
+        """Valorar la cartera completa con una instantánea del reloj simulado."""
+        cap = self.executor.cap
+        with cap.transaction(now) as (db,b):
+            p = b["paper"]
+            if not 0<=now-asof<=5 or prices.keys()!=b["positions"].keys():
+                p["pause"]=True
+                p["invalid_data"]=True
+                p["alerts"].append(dict(ts=now,reason="invalid_market_data"))
+                cap.log(db,b,"invalid_market_data",dict(asof=asof))
+            else:
+                p["invalid_data"]=False
+                for symbol,price in prices.items():
+                    amount(price)
+                    pos = b["positions"][symbol]
+                    pos["mark"]=price
+                    p["marks"][symbol]=dict(price=price,intent=pos["intent"],asof=asof)
+                p["last_positions"]=b["positions"]
+                cap.log(db,b,"marks",dict(asof=asof,prices=prices))
+        return self.check(now)
 
     def check(self,now):
         e = self.executor
@@ -51,7 +71,7 @@ class Supervisor:
         cap = self.executor.cap
         with cap.transaction(now) as (db,b):
             p = b["paper"]
-            if b["mode"]!="NORMAL" or p["recovery"] or balances(b)["settled"]<0:
+            if b["mode"]!="NORMAL" or p["recovery"] or p.get("invalid_data") or balances(b)["settled"]<0:
                 raise ValueError("Veto de riesgo")
             p.update(pause=False,halt=False)
             cap.log(db,b,"operator_resume",dict(reason=reason))

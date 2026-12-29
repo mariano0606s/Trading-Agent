@@ -74,3 +74,7 @@ Consultar [Estrategias intradía](ESTRATEGIAS.md) para comparar las seis variant
 ## Fase 4
 
 Consultar [Capital y riesgo](CAPITAL.md) para reproducir los escenarios conjuntos de los agentes 09 y 10.
+
+## Fase 5
+
+Consultar [Operación simulada](OPERACION_SIMULADA.md) para probar ejecución, conciliación, supervisión y restauración sin credenciales.
