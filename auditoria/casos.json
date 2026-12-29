@@ -1,0 +1,125 @@
+{
+  "R01": {
+    "esperado": [
+      "HALTED",
+      0
+    ],
+    "observado": [
+      "PAPER",
+      1
+    ],
+    "cumple": false
+  },
+  "R02": {
+    "esperado": "RECOVERY",
+    "observado": "RECOVERY",
+    "cumple": true
+  },
+  "R03": {
+    "esperado": 2,
+    "observado": 0,
+    "cumple": false
+  },
+  "R04": {
+    "esperado": 949890,
+    "observado": 950000,
+    "cumple": false
+  },
+  "R05": {
+    "esperado": null,
+    "observado": "slots",
+    "cumple": false
+  },
+  "R06": {
+    "esperado": [
+      false,
+      50110
+    ],
+    "observado": [
+      false,
+      50110
+    ],
+    "cumple": true
+  },
+  "R07": {
+    "esperado": "no_short_permission",
+    "observado": "no_short_permission",
+    "cumple": true
+  },
+  "R08": {
+    "esperado": "borrow",
+    "observado": "borrow",
+    "cumple": true
+  },
+  "R09": {
+    "esperado": true,
+    "observado": false,
+    "cumple": false
+  },
+  "R10": {
+    "esperado": false,
+    "observado": true,
+    "cumple": false
+  },
+  "R11": {
+    "esperado": 0,
+    "observado": 39,
+    "cumple": false
+  },
+  "R12": {
+    "esperado": "cash",
+    "observado": "filled",
+    "cumple": false
+  },
+  "R13": {
+    "esperado": true,
+    "observado": false,
+    "cumple": false
+  },
+  "R14": {
+    "esperado": true,
+    "observado": true,
+    "cumple": true
+  },
+  "R15": {
+    "esperado": "blocked",
+    "observado": "ACKNOWLEDGED",
+    "cumple": false
+  },
+  "R16": {
+    "esperado": true,
+    "observado": true,
+    "cumple": true
+  },
+  "R17": {
+    "esperado": "blocked",
+    "observado": "ACKNOWLEDGED",
+    "cumple": false
+  },
+  "R18": {
+    "esperado": 0,
+    "observado": 50110,
+    "cumple": false
+  },
+  "R19": {
+    "esperado": 980145,
+    "observado": 980145,
+    "cumple": true
+  },
+  "R20": {
+    "esperado": [
+      0,
+      0
+    ],
+    "observado": [
+      1,
+      0
+    ],
+    "cumple": false
+  },
+  "R21": {
+    "esperado": "PAUSED_ENTRIES",
+    "observado": "PAPER",
+    "cumple": false
+  }
+}

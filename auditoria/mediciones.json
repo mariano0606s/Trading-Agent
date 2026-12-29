@@ -1,0 +1,132 @@
+{
+  "pipeline": {
+    "runs": [
+      {
+        "seconds": 1.076,
+        "sha256": "eac1051138661582fda3d9d9e3499bdc971888273d6e09cd95956a8e881a4786"
+      },
+      {
+        "seconds": 1.094,
+        "sha256": "eac1051138661582fda3d9d9e3499bdc971888273d6e09cd95956a8e881a4786"
+      }
+    ],
+    "identical": true
+  },
+  "lab": {
+    "runs": [
+      {
+        "seconds": 1.167,
+        "sha256": "7dc2a3349080bf906983a48246a0601714c82a3ffcb32680f8cfbd6b5fbe5b30"
+      },
+      {
+        "seconds": 1.155,
+        "sha256": "7dc2a3349080bf906983a48246a0601714c82a3ffcb32680f8cfbd6b5fbe5b30"
+      }
+    ],
+    "identical": true
+  },
+  "strategies CASH": {
+    "runs": [
+      {
+        "seconds": 1.143,
+        "sha256": "79fa61883325e2c89904d21ae72bc98f363cb17e2aabd219165146845979d4e7"
+      },
+      {
+        "seconds": 1.099,
+        "sha256": "79fa61883325e2c89904d21ae72bc98f363cb17e2aabd219165146845979d4e7"
+      }
+    ],
+    "identical": true
+  },
+  "strategies BORROW_SIM": {
+    "runs": [
+      {
+        "seconds": 1.125,
+        "sha256": "3484495e088f0ffabf286d8e70931d1b0affd685ef2e342d4c502dbb1f1a9cb8"
+      },
+      {
+        "seconds": 1.119,
+        "sha256": "3484495e088f0ffabf286d8e70931d1b0affd685ef2e342d4c502dbb1f1a9cb8"
+      }
+    ],
+    "identical": true
+  },
+  "capital CASH": {
+    "runs": [
+      {
+        "seconds": 1.103,
+        "sha256": "423a24a78c85e53ec6ecd1910f7940d14aee83a0e09654dd2e57da26f5268ecb"
+      },
+      {
+        "seconds": 1.137,
+        "sha256": "423a24a78c85e53ec6ecd1910f7940d14aee83a0e09654dd2e57da26f5268ecb"
+      }
+    ],
+    "identical": true
+  },
+  "capital BORROW_SIM": {
+    "runs": [
+      {
+        "seconds": 1.198,
+        "sha256": "7c2c59d30fa13ae3fc9cd0f5e9e9b6c8949365a6f2b2e4ee0bfe0c94af0b7428"
+      },
+      {
+        "seconds": 1.11,
+        "sha256": "7c2c59d30fa13ae3fc9cd0f5e9e9b6c8949365a6f2b2e4ee0bfe0c94af0b7428"
+      }
+    ],
+    "identical": true
+  },
+  "paper CASH": {
+    "runs": [
+      {
+        "seconds": 1.3,
+        "sha256": "b0bf2627cf6edcf5ce844f1e42f1c532c1c217c1375030a69f0856ee420323a3"
+      },
+      {
+        "seconds": 1.259,
+        "sha256": "b0bf2627cf6edcf5ce844f1e42f1c532c1c217c1375030a69f0856ee420323a3"
+      }
+    ],
+    "identical": true
+  },
+  "paper BORROW_SIM": {
+    "runs": [
+      {
+        "seconds": 1.246,
+        "sha256": "49a42f6024fa80fa2ff660de117373b445413c69a1279642c89be9d3e1022d65"
+      },
+      {
+        "seconds": 1.314,
+        "sha256": "49a42f6024fa80fa2ff660de117373b445413c69a1279642c89be9d3e1022d65"
+      }
+    ],
+    "identical": true
+  },
+  "intelligence CASH": {
+    "runs": [
+      {
+        "seconds": 1.193,
+        "sha256": "4c9f59a8359614bdd8dd26d15ae95a25af2d664566e0463fde504becfab9f009"
+      },
+      {
+        "seconds": 1.179,
+        "sha256": "4c9f59a8359614bdd8dd26d15ae95a25af2d664566e0463fde504becfab9f009"
+      }
+    ],
+    "identical": true
+  },
+  "intelligence BORROW_SIM": {
+    "runs": [
+      {
+        "seconds": 1.195,
+        "sha256": "bb1170cd1790e28824b6c927d00f6c1d32b138b936744f33645ecb55002c0b4c"
+      },
+      {
+        "seconds": 1.207,
+        "sha256": "bb1170cd1790e28824b6c927d00f6c1d32b138b936744f33645ecb55002c0b4c"
+      }
+    ],
+    "identical": true
+  }
+}
