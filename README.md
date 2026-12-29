@@ -78,3 +78,7 @@ Consultar [Capital y riesgo](CAPITAL.md) para reproducir los escenarios conjunto
 ## Fase 5
 
 Consultar [Operación simulada](OPERACION_SIMULADA.md) para probar ejecución, conciliación, supervisión y restauración sin credenciales.
+
+## Fase 6
+
+Consultar [Inteligencia financiera](INTELIGENCIA.md) para reproducir la comparación del calendario, las noticias y el modelo local.
