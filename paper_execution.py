@@ -79,7 +79,7 @@ class Executor:
                           symbol=signal.symbol,side=signal.side,price=signal.price,qty=qty,
                           approval=digest,quote_at=quote_at)
             self.stage(db,b,ticket,order)
-        return self.send(ticket,now,timeout)
+        return self._dispatch(ticket,now,timeout)
 
     def protect(self,key,symbol,qty,now,timeout=False):
         amount(qty)
@@ -97,29 +97,39 @@ class Executor:
             ticket = dict(intent=key,account=ACCOUNT,exit=True,policy=self.policy,
                           symbol=symbol,side=-pos["side"],price=pos["stop"],qty=qty)
             self.stage(db,b,ticket,None)
-        return self.send(ticket,now,timeout)
+        return self._dispatch(ticket,now,timeout)
 
     def stage(self,db,b,ticket,order):
         b["paper"]["tickets"][ticket["intent"]] = dict(ticket=ticket,order=order,
                                                         state="SUBMITTING",filled=0)
         self.cap.log(db,b,"SUBMITTING",ticket)
 
-    def send(self,ticket,now,timeout):
+    def _dispatch(self,ticket,now,timeout):
         key = ticket["intent"]
-        try:
-            self.broker.submit(ticket,timeout)
-            state = "ACKNOWLEDGED"
-        except (TimeoutError,ConnectionError):
-            state = "UNKNOWN"
+        # SUBMITTING ya está confirmado. Serializar la última comprobación
+        # con los interruptores del supervisor, sin reintentar ante incertidumbre.
         with self.cap.transaction(now) as (db,b):
             p = b["paper"]
             local = p["tickets"][key]
-            if local["state"]=="SUBMITTING":
-                local["state"]=state
-                if state=="UNKNOWN":
-                    alert(p,now,"unknown:"+key)
-                self.cap.log(db,b,state,dict(intent=key))
-            return local["state"]
+            if local["state"]!="SUBMITTING" or local["ticket"]!=ticket:
+                raise ValueError("Envío no autorizado")
+            try:
+                self.guard(b,not ticket["exit"])
+                self.broker.submit(ticket,timeout,expected=p["revision"])
+                state = "ACKNOWLEDGED"
+            except (TimeoutError,ConnectionError):
+                state = "UNKNOWN"
+                alert(p,now,"unknown:"+key)
+            except ValueError as exc:
+                # El simulador confirmó que no recibió una orden nueva.
+                alert(p,now,str(exc))
+                del p["tickets"][key]
+                b["orders"].pop(key,None)
+                self.cap.log(db,b,"blocked",dict(intent=key,reason=str(exc)))
+                return "REJECTED"
+            local["state"]=state
+            self.cap.log(db,b,state,dict(intent=key))
+            return state
 
     def cancel(self,key,now):
         with self.cap.transaction(now) as (db,b):

@@ -50,16 +50,18 @@ class PaperBroker:
             db.execute("UPDATE exchange SET data=? WHERE id=1",(json.dumps(state),))
             return True
 
-    def submit(self,ticket,timeout=False):
+    def submit(self,ticket,timeout=False,expected=None):
         if ticket.get("account")!=ACCOUNT or self.account!=ACCOUNT:
             raise ValueError("Cuenta no permitida")
-        self.event("submit",ticket=deepcopy(ticket))
+        self.event("submit",ticket=deepcopy(ticket),expected=expected)
         if timeout:
             raise TimeoutError("Respuesta omitida tras aceptar")
 
     @staticmethod
     def _apply(s,action,p):
         if action=="submit":
+            if p.get("expected") is not None and s["revision"]!=p["expected"]:
+                raise ValueError("El extracto cambió, conciliar antes de enviar")
             t = p["ticket"]
             key = t["intent"]
             if key in s["orders"] or t["account"]!=ACCOUNT:
