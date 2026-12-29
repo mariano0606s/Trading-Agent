@@ -24,6 +24,8 @@ def pattern(name, sign, bars, f, previous, rules):
     if not f or not previous or f["atr"] <= 0:
         return "warmup"
     if name == "P":
+        if sign*f["hour"] <= 0:
+            return "hour_setup"
         if min(sign*f["rs"],sign*f["sector_rs"]) <= 0:
             return "relative_strength"
         if sign*(c-f["ema"]) <= 0 or sign*f["slope"] <= 0:

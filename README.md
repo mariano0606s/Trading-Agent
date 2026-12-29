@@ -66,3 +66,7 @@ Resultado local en Python 3.12 con 23 pruebas aprobadas. De 1.260 filas sintéti
 ## Fase 2
 
 Consultar el [laboratorio diario](LABORATORIO.md) para ejecutar y auditar los ensayos de los agentes 06, 13 y 14.
+
+## Fase 3
+
+Consultar [Estrategias intradía](ESTRATEGIAS.md) para comparar las seis variantes con y sin clasificación de mercado.

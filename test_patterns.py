@@ -2,7 +2,7 @@ import pytest
 from patterns import Rules, long_signal, plan
 
 RULES = Rules()
-F = dict(ema=99,slope=.1,atr=1,mean=104,high=101,low=95,rs=.01,sector_rs=.01,rvol=2)
+F = dict(ema=99,slope=.1,hour=.01,atr=1,mean=104,high=101,low=95,rs=.01,sector_rs=.01,rvol=2)
 BARS = [dict(close=100,volume=200),dict(close=99,volume=100,high=101,low=98),
         dict(close=102,event=False)]
 
