@@ -14,7 +14,7 @@ def fingerprint(obj):
 class Protocol:
     asset: str
     benchmark: str
-    version: int = 1
+    version: int = 2
     hypothesis: str = "Control técnico: retorno relativo positivo al cierre"
     threshold: float = 0.0
     side_bps: float = 5.0
@@ -43,3 +43,28 @@ def partitions(n):
     mid = (a+b)//2
     return {"development": (0,a), "validation": (a,b), "final": (b,n),
             "folds": ((0,a,mid), (0,mid,b))}
+
+
+def protect_sessions(db,asset,dates,key,final=None):
+    """Consultar y, solo en validacion, reservar dentro de BEGIN IMMEDIATE."""
+    db.execute("""CREATE TABLE IF NOT EXISTS holdout(
+        asset TEXT, session TEXT, owner TEXT, PRIMARY KEY(asset,session))""")
+    db.execute("CREATE TABLE IF NOT EXISTS reserved(dataset TEXT PRIMARY KEY, protocol_id TEXT)")
+    # Incorporar las reservas anteriores a la version 2 desde manifiestos congelados.
+    import json
+    for owner,raw in db.execute("""SELECT DISTINCT r.protocol_id,t.manifest FROM reserved r
+            LEFT JOIN trials t ON t.protocol_id=r.protocol_id AND t.state='FROZEN'
+            WHERE NOT EXISTS (SELECT 1 FROM holdout h WHERE h.owner=r.protocol_id)"""):
+        m=json.loads(raw) if raw else {}
+        if not m.get("sessions"):
+            raise ValueError("Tramo final ya abierto sin fechas verificables")
+        a,b=m["windows"]["final"]
+        db.executemany("INSERT INTO holdout VALUES(?,?,?)",
+                       [(m["protocol"]["asset"],d,owner) for d in m["sessions"][a:b]])
+    locked={d for d, in db.execute("SELECT session FROM holdout WHERE asset=? AND owner<>?",(asset,key))}
+    if locked.intersection(dates):
+        raise ValueError("Tramo final ya abierto bajo otro protocolo")
+    if final is not None:
+        a,b=final
+        db.executemany("INSERT OR IGNORE INTO holdout VALUES(?,?,?)",
+                       [(asset,d,key) for d in dates[a:b]])

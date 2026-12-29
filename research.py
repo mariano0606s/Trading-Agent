@@ -19,7 +19,6 @@ def simulate(pairs, signals, bounds, p, *, multiplier=1, delay=0, threshold=None
         k = i-1-delay
         f = signals[k] if k >= 0 else None
         entry = bar["open"]*(1+friction)*(1+gap)
-        exit_price = bar["close"]*(1-friction)
         before = cash
         reason = "warmup"
         if f:
@@ -27,10 +26,11 @@ def simulate(pairs, signals, bounds, p, *, multiplier=1, delay=0, threshold=None
                 reason = "no_signal"
             elif pairs[k][0]["volume"]*liquidity < 100:
                 reason = "illiquid"
-            elif entry+fee > cash or exit_price <= fee:
+            elif entry+2*fee > cash:
                 reason = "cash"
             else:
                 reason = "filled"
+                exit_price = bar["close"]*(1-friction)
                 cash = cash-entry-fee+exit_price-fee
         filled = reason == "filled"
         ledger.append(dict(session=str(bar["session"]), reason=reason,
@@ -49,6 +49,9 @@ def research(db_path, manifest, development, signals, protocol):
     with sqlite3.connect(db_path) as db:
         db.execute("""CREATE TABLE IF NOT EXISTS trials(
             id INTEGER PRIMARY KEY, protocol_id TEXT, manifest TEXT, state TEXT, result TEXT)""")
+        from protocol import protect_sessions
+        db.execute("BEGIN IMMEDIATE")
+        protect_sessions(db,protocol.asset,[str(x["session"]) for x,_ in development],key)
         trial = db.execute("INSERT INTO trials(protocol_id,manifest,state) VALUES(?,?,?)",
                            (key,json.dumps(manifest,sort_keys=True),"STARTED")).lastrowid
         db.commit()

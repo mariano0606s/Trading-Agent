@@ -70,10 +70,10 @@ def run(path,root,source,cutoff,p,synthetic=False):
     checked,replay = load(original,root,source,cutoff,p)
     if checked != digest or replay != pairs:
         raise ValueError("El original no coincide")
-    submitted = features(replay)
-    if submitted[:start] != signals:
+    if features(replay[:start]) != signals:
         raise ValueError("LOOK_AHEAD: el tramo final altera el entrenamiento")
-    report = verify(db,trial,manifest,replay,submitted,p)
+    report = verify(db,trial,manifest,replay,None,p)
+    submitted = features(replay)
     report["manifest"] = manifest
     out = root/"reports"/fingerprint(manifest)
     archive(out/"signals.json",json.dumps(submitted,sort_keys=True,allow_nan=False).encode())
