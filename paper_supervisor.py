@@ -48,11 +48,27 @@ class Supervisor:
                 cap.log(db,b,"marks",dict(asof=asof,prices=prices))
         return self.check(now)
 
+    @staticmethod
+    def _watch(p,now):
+        if "heartbeat" in p and now-p["heartbeat"]>5 and not p["heartbeat_lost"]:
+            p.update(heartbeat_lost=True,pause=True)
+            p["alerts"].append(dict(ts=now,reason="heartbeat_lost",last=p["heartbeat"]))
+
+    def heartbeat(self,now):
+        cap=self.executor.cap
+        with cap.transaction(now) as (db,b):
+            p=b["paper"]
+            self._watch(p,now)
+            p["heartbeat"]=now
+            p["heartbeat_lost"]=False
+            cap.log(db,b,"heartbeat",dict(ts=now))
+
     def check(self,now):
         e = self.executor
         ok = reconcile(e,now)
         with e.cap.transaction(now) as (db,b):
             p = b["paper"]
+            self._watch(p,now)
             if stale(b) and not p.get("invalid_data"):
                 p.update(pause=True,invalid_data=True)
                 p["alerts"].append(dict(ts=now,reason="stale_marks"))
@@ -80,6 +96,8 @@ class Supervisor:
         cap = self.executor.cap
         with cap.transaction(now) as (db,b):
             p = b["paper"]
+            if "heartbeat" in p and now-p["heartbeat"]>5:
+                raise ValueError("Sin latido vigente")
             if b["mode"]!="NORMAL" or p["recovery"] or stale(b) or p.get("invalid_data") or balances(b)["settled"]<0:
                 raise ValueError("Veto de riesgo")
             p.update(pause=False,halt=False,review=False)

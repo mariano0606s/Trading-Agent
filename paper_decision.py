@@ -71,6 +71,8 @@ def stale(book):
 
 def check(book,signal,policy,expected=None):
     p=book["paper"]
+    if "heartbeat" in p and book["clock"]-p["heartbeat"]>5:
+        return "heartbeat_lost"
     c=p.get("cycle")
     if not c or c["at"]!=signal.at or (expected is not None and expected!=c["id"]):
         return "missing_cycle"
