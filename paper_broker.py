@@ -80,6 +80,22 @@ class PaperBroker:
                 raise ValueError("No es una salida")
             s["settled"].append(ref)
             return True
+        if action=="dividend":
+            key,symbol,cents=p["id"],p["symbol"],p["cents"]
+            if not isinstance(key,str) or not key:
+                raise ValueError("Identificador de dividendo")
+            amount(cents)
+            dividends=s.setdefault("dividends",{})
+            if key in dividends:
+                if dividends[key]["event"]!=p:
+                    raise ValueError("Dividendo contradictorio")
+                return False
+            value=s["positions"].get(symbol,0)*cents
+            if not value:
+                raise ValueError("Sin posicion en la fecha de corte")
+            dividends[key]=dict(event=p,amount=value)
+            s["cash"]+=value
+            return True
         if action=="fee":
             ref,cents = p["execution"],p["cents"]
             if ref not in s["executions"] or type(cents)!=int or cents<0:

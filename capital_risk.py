@@ -58,9 +58,9 @@ def portfolio_veto(book, orders, groups, fee_buffer=0):
     nav = balances(book)["nav"]-fee_buffer
     if nav <= 0:
         return "insolvent"
-    if len(orders)>6:
+    if len({o["symbol"] for o in orders})>6:
         return "slots"
-    sectors, correlated = Counter(),Counter()
+    sectors, correlated, exposure = Counter(),Counter(),Counter()
     gross = short = risk = stress = 0
     for o in orders:
         price = o.get("mark",o["price"])
@@ -69,7 +69,8 @@ def portfolio_veto(book, orders, groups, fee_buffer=0):
         gross += value
         if side < 0:
             short += value
-        if value*100 > nav*(10 if side==1 else 5):
+        exposure[o["symbol"]]+=value
+        if exposure[o["symbol"]]*100 > nav*(10 if side==1 else 5):
             return "symbol_limit"
         sectors[o["sector"]] += value
         if o["symbol"] not in groups:

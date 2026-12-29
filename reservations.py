@@ -81,6 +81,7 @@ class Capital:
         approval = dict(q,expires=expiry,approval=digest,by_risk=risk_qty,limit=limit,
                         cycle_fee_buffer=cycle_fees)
         if "paper" in b:
+            approval["fixed"]=s.fixed
             approval["decision"]=b["paper"]["cycle"]["id"]
         b["orders"][s.intent]=approval
         self.log(db,b,"reserve",dict(signal=asdict(s),approval=approval))

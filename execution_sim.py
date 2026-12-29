@@ -35,20 +35,26 @@ def execute(rows, i, order, account, rules, cash):
     if entry+rules.fee > cash:
         return None,"cash"
     loan = 0
+    rates = []
     if s < 0:
         snapshot = first.get("open_borrow")
         veto = borrow_reason(snapshot,signal,account)
         if veto:
             return None,veto
-        loan = borrow_cost(entry,snapshot)
     for j in range(i+1,i+order["ttl"]+1):
         bar = rows[j]
         end = utc(bar["end"])
         price,reason = exit_price(bar,order)
         if j > i+1 and bar.get("open_event") is not False:
             price,reason = bar["open"],"event"
-        if s < 0 and borrow_reason(bar.get("open_borrow"),end-STEP,account):
-            price,reason = bar["open"],"forced_cover"
+        if s < 0:
+            snapshot=bar.get("open_borrow")
+            if borrow_reason(snapshot,end-STEP,account):
+                price,reason = bar["open"],"forced_cover"
+            else:
+                rates.append(dict(asof=snapshot["asof"],annual_rate=snapshot["annual_rate"]))
+                # Un solo dia minimo, a la mayor tarifa observada durante la posicion.
+                loan=max(loan,borrow_cost(entry,snapshot))
         if price is None and (end == grid(end.date())[-1] or j == i+order["ttl"]):
             price,reason = bar["close"],"close" if end == grid(end.date())[-1] else "timeout"
         if price is not None:
@@ -57,6 +63,6 @@ def execute(rows, i, order, account, rules, cash):
             net = s*(exit_fill-entry)-2*rules.fee-loan
             return dict(signal=rows[i]["end"],entry_bar=first["end"],exit_bar=bar["end"],
                         last_index=j,entry=entry,exit=exit_fill,reason=reason,gross=gross,
-                        fees=2*rules.fee,borrow=loan,friction=gross-s*(exit_fill-entry),
+                        fees=2*rules.fee,borrow=loan,borrow_history=rates,friction=gross-s*(exit_fill-entry),
                         pnl=net,plan=order),"filled"
     raise RuntimeError("Posición sin salida")

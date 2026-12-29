@@ -21,7 +21,10 @@ def project(b,statement):
         raise ValueError("unknown_charge")
     b["positions"]={}
     b["pending"]={}
-    b["settled"]=p["initial"]-sum(statement["charges"].values())
+    b["accrued"]={}
+    unconfirmed=set()
+    b["settled"]=p["initial"]-sum(statement["charges"].values())+sum(
+        d["amount"] for d in statement.get("dividends",{}).values())
     totals,fees = Counter(),Counter()
     for ref,fill in statement["executions"].items():
         key = fill["intent"]
@@ -34,6 +37,8 @@ def project(b,statement):
         if qty<=0 or price<=0:
             raise ValueError("invalid_fill")
         totals[key]+=qty
+        if ref not in statement["charges"]:
+            unconfirmed.add(key)
         fees[key]+=statement["charges"].get(ref,0)
         pos = b["positions"].get(symbol)
         if t["ticket"]["exit"]:
@@ -55,7 +60,7 @@ def project(b,statement):
             if pos and pos["intent"]!=key:
                 raise ValueError("overlap")
             if not pos:
-                pos = dict(t["order"],qty=0,basis=0)
+                pos = dict(t["order"],qty=0,basis=0,fees=0)
                 b["positions"][symbol]=pos
             pos["qty"]+=qty
             pos["basis"]+=qty*price
@@ -74,12 +79,18 @@ def project(b,statement):
             raise ValueError("order_state")
         t.update(state=status,filled=totals[key])
         b["orders"].pop(key,None)
+        if not t["ticket"]["exit"]:
+            order=t["order"]
+            fixed=order.get("fixed",order["fees"])
+            unit=(order["fees"]-fixed)//order["qty"]
+            earned=fixed+unit*totals[key] if totals[key] else 0
+            if key in unconfirmed:
+                b["accrued"][key]=max(0,earned-fees[key])
         if status in ACTIVE:
             if t["ticket"]["exit"]:
                 protected[t["ticket"]["symbol"]]+=left
             else:
-                order = t["order"]
-                remaining_fee = max(0,order["fees"]-fees[key])
+                remaining_fee = order["fees"]-earned
                 b["orders"][key]=dict(order,qty=left,fees=remaining_fee,
                                       hold=left*order["price"]+remaining_fee)
     positions = {k:v["side"]*v["qty"] for k,v in b["positions"].items()}
@@ -98,6 +109,7 @@ def project(b,statement):
     bal = balances(b)
     if bal["settled"]+bal["pending"]+bal["restricted_proceeds"]!=statement["cash"]:
         raise ValueError("cash_mismatch")
+    p["dividends"]=statement.get("dividends",{})
     p.update({k:statement[k] for k in ("executions","charges","settled","revision")})
 
 

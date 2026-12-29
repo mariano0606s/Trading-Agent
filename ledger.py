@@ -29,9 +29,10 @@ def balances(book):
     reserved = sum(o["hold"] for o in book["orders"].values())
     pending = sum(book["pending"].values())
     settled = book["settled"]
-    nav = settled+pending+long+proceeds-short
+    accrued = sum(book.get("accrued",{}).values())
+    nav = settled+pending+long+proceeds-short-accrued
     return dict(nav=nav,settled=settled,pending=pending,collateral=locked,
-                restricted_proceeds=proceeds,reserved=reserved,free=settled-locked-reserved,
+                restricted_proceeds=proceeds,reserved=reserved,accrued=accrued,free=settled-locked-reserved-accrued,
                 gross=long+short,net=long-short,short=short)
 
 

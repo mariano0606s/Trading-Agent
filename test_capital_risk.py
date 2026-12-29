@@ -50,7 +50,7 @@ def test_t23_t28():
     groups = {x:x for x in ("AAA","B","C","D","E","F","G")}
     assert veto(b,S,10,1000,groups) == "stress"
     assert fit(b,S,10,1000,groups) == (9,"stress")
-    assert portfolio_veto(b,list(b["orders"].values())*2,groups)=="slots"
+    assert portfolio_veto(b,[quote(replace(S,symbol=k),1) for k in groups],groups)=="slots"
     for o in b["orders"].values():
         o["stop"]=9520
     assert veto(b,S,10,1000,groups)=="open_risk"
