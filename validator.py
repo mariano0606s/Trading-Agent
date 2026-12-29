@@ -22,6 +22,7 @@ def check(r, cutoff, max_age):
         return "stale"
     if not all((r[k] or "").strip() for k in ("asset_id", "symbol")):
         return "identity"
+    r["symbol"]=r["symbol"].strip().upper()
     if r["status"] not in ("active", "suspended", "delisted"):
         return "status"
     try:

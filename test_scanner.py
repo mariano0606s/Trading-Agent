@@ -44,3 +44,35 @@ def test_absences_and_universe():
     assert result(rows)["reasons"] == ["delisted"]
     rows[-1]["available_at"] = "2024-03-11T21:00Z"
     assert "delisted" not in result(rows)["reasons"]
+
+
+@pytest.mark.parametrize("symbol",["SPY","spy","SPY ","  sPy ","qqq"])
+def test_a11_reference_identity(symbol):
+    rows=[r|dict(symbol=symbol) for r in sample()]
+    good,bad=validate(rows,CUT,60)
+    assert len(good)==21 and not bad
+    assert all(r["symbol"]==symbol.strip().upper() for r in good)
+    item=result(rows)
+    assert not item["accepted"] and "reference" in item["reasons"]
+    assert item["dollar_volume_20"]==50e6
+
+
+def test_a11_renamed():
+    rows=sample()
+    rows[0]["symbol"]="spy"
+    assert "reference" in result(rows)["reasons"]
+    rows.append(rows[0]|dict(asset_id="other",row=50))
+    rows[0]["symbol"]="ABC"
+    assert result(rows)["accepted"]
+
+
+def test_a11_catalog():
+    rows=sample()
+    def with_interval(start,end):
+        cfg=CFG|dict(reference_intervals=[dict(asset_id="1",start=start,end=end)])
+        return scan(*validate(rows,CUT,60),CUT.date(),cfg)[0]
+    assert not with_interval("2024-03-11","2024-03-12")["accepted"]
+    assert with_interval("2024-03-12","2024-04-01")["accepted"]
+    assert with_interval("2024-03-01","2024-03-11")["accepted"]
+    with pytest.raises(ValueError):
+        with_interval("2024-03-11","2024-03-10")
