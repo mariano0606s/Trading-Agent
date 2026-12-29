@@ -98,7 +98,9 @@ def test_sequence(tmp_path,side,partial):
     dividend=dict(id="d1",symbol="AAA",cents=10)
     assert market.event("dividend",**dividend)
     assert reconcile(e,T+2)
-    assert balances(cap.snapshot())["nav"]==1000000+side*40-order["fees"]
+    unpaid=(4-partial)*(3 if side<0 else 2)
+    assert cap.snapshot()["accrued"]=={"y":unpaid}
+    assert balances(cap.snapshot())["nav"]==1000000+side*40-50-unpaid
     for k in ("u","v"):
         assert e.protect(k,"AAA",2,T+3)=="ACKNOWLEDGED"
         assert reconcile(e,T+3)
@@ -126,3 +128,29 @@ def test_fee_changes_cash_floor(tmp_path):
     assert veto(book,s,1,T+2,e.cap.groups)=="cash_floor"
     book["accrued"].clear()
     assert veto(book,s,1,T+2,e.cap.groups) is None
+
+
+@pytest.mark.parametrize("first,fee,unpaid,estimate",[("x",110,"y",6),("y",15,"x",104)])
+def test_a04_separate_fees(tmp_path,first,fee,unpaid,estimate):
+    from capital_risk import veto
+    e=start(tmp_path)
+    for ref,n in [("x",2),("y",3)]:
+        e.broker.event("fill",intent="a",execution=ref,qty=n,price=10000,version=1)
+    for amount in (fee,0,fee):
+        e.broker.event("fee",execution=first,cents=amount)
+        assert reconcile(e,T+2)
+        b=e.cap.snapshot()
+        assert b["accrued"]=={unpaid:estimate}
+        assert balances(b)["free"]==950000-amount-estimate
+    if first=="x":
+        b["settled"]-=739807
+        b["pending"]["sale"]=739807
+        other=replace(S,intent="c",symbol="BBB")
+        assert veto(b,other,1,T+2,e.cap.groups)=="cash_floor"
+        b["accrued"].clear()
+        assert veto(b,other,1,T+2,e.cap.groups) is None
+    before=balances(e.cap.snapshot())
+    e.broker.event("fee",execution=unpaid,cents=estimate)
+    assert reconcile(e,T+3)
+    after=balances(e.cap.snapshot())
+    assert after["free"]==before["free"] and after["accrued"]==0

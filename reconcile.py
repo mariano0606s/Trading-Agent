@@ -22,10 +22,9 @@ def project(b,statement):
     b["positions"]={}
     b["pending"]={}
     b["accrued"]={}
-    unconfirmed=set()
     b["settled"]=p["initial"]-sum(statement["charges"].values())+sum(
         d["amount"] for d in statement.get("dividends",{}).values())
-    totals,fees = Counter(),Counter()
+    totals,earned = Counter(),Counter()
     for ref,fill in statement["executions"].items():
         key = fill["intent"]
         prior = p["executions"].get(ref)
@@ -36,10 +35,16 @@ def project(b,statement):
         price,qty = fill["price"],fill["qty"]
         if qty<=0 or price<=0:
             raise ValueError("invalid_fill")
+        if not t["ticket"]["exit"]:
+            order=t["order"]
+            fixed=order.get("fixed",order["fees"])
+            unit=(order["fees"]-fixed)//order["qty"]
+            # El simulador conserva el orden de ejecución incluso tras correcciones.
+            estimate=qty*unit+(0 if totals[key] else fixed)
+            earned[key]+=estimate
+            if ref not in statement["charges"]:
+                b["accrued"][ref]=estimate
         totals[key]+=qty
-        if ref not in statement["charges"]:
-            unconfirmed.add(key)
-        fees[key]+=statement["charges"].get(ref,0)
         pos = b["positions"].get(symbol)
         if t["ticket"]["exit"]:
             if not pos or pos["qty"]<qty or pos["side"]!=-t["ticket"]["side"]:
@@ -79,18 +84,12 @@ def project(b,statement):
             raise ValueError("order_state")
         t.update(state=status,filled=totals[key])
         b["orders"].pop(key,None)
-        if not t["ticket"]["exit"]:
-            order=t["order"]
-            fixed=order.get("fixed",order["fees"])
-            unit=(order["fees"]-fixed)//order["qty"]
-            earned=fixed+unit*totals[key] if totals[key] else 0
-            if key in unconfirmed:
-                b["accrued"][key]=max(0,earned-fees[key])
         if status in ACTIVE:
             if t["ticket"]["exit"]:
                 protected[t["ticket"]["symbol"]]+=left
             else:
-                remaining_fee = order["fees"]-earned
+                order=t["order"]
+                remaining_fee = order["fees"]-earned[key]
                 b["orders"][key]=dict(order,qty=left,fees=remaining_fee,
                                       hold=left*order["price"]+remaining_fee)
     positions = {k:v["side"]*v["qty"] for k,v in b["positions"].items()}
