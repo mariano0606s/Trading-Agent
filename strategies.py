@@ -1,6 +1,7 @@
 """Comparación de variantes de investigación sobre el mismo panel y costos."""
 import argparse
 from collections import Counter
+from contextlib import closing
 from dataclasses import asdict
 from hashlib import sha256
 import json
@@ -86,7 +87,7 @@ def run(raw, root, account, synthetic):
                     original=digest,code=version,account=account,rules=asdict(rules))
     key = fingerprint(manifest)
     folder = root/"reports"/key
-    with sqlite3.connect(root/"trials.sqlite") as db:
+    with closing(sqlite3.connect(root/"trials.sqlite")) as db, db:
         db.execute("""CREATE TABLE IF NOT EXISTS runs(
           id INTEGER PRIMARY KEY, experiment TEXT, manifest TEXT, status TEXT, report TEXT)""")
         run_id = db.execute("INSERT INTO runs(experiment,manifest,status) VALUES(?,?,'STARTED')",

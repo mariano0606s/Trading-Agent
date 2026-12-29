@@ -65,3 +65,22 @@ def test_replay(tmp_path):
     with sqlite3.connect(tmp_path/"trials.sqlite") as db:
         assert db.execute("SELECT status FROM runs ORDER BY id").fetchall() == [
             ("COMPLETE",),("COMPLETE",),("FAILED",)]
+
+
+def test_audit_connection_closed(tmp_path, monkeypatch):
+    opened = []
+    connect = sqlite3.connect
+
+    def track(*args, **kwargs):
+        opened.append(connect(*args, **kwargs))
+        return opened[-1]
+
+    monkeypatch.setattr(sqlite3, "connect", track)
+    raw = encode(sample()[:78])
+    run(raw, tmp_path, "CASH", True)
+    with pytest.raises(ValueError):
+        run(raw, tmp_path, "LIVE", True)
+    assert len(opened) == 2
+    for db in opened:
+        with pytest.raises(sqlite3.ProgrammingError):
+            db.execute("SELECT 1")
